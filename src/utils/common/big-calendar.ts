@@ -6,6 +6,7 @@ import type {
   WeekStart,
   WorkingHours,
 } from "@/@types/common/big-calendar";
+import type { Locale } from "date-fns";
 
 export const MINUTES_PER_SNAP = 15;
 export const PIXELS_PER_HOUR = 64;

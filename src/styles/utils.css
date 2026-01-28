@@ -63,3 +63,8 @@
 .hover\:scrollbar-visible:hover {
   scrollbar-color: var(--border-dark) transparent;
 }
+
+.no-transitions,
+.no-transitions * {
+  transition: none !important;
+}

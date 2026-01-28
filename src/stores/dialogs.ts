@@ -28,6 +28,7 @@ export interface AppointmentDetails {
   patientBirthDate?: string;
   patientGender?: string;
   patientAddress?: string;
+  reservationId?: string;
 }
 
 export interface PaymentDialogPayload {
@@ -96,8 +97,10 @@ export const useDialogsStore = create<DialogState>((set, get) => ({
     });
   },
   isOpen: (key) => get().openDialogs.has(key),
-  getData: (key) => (get().dialogData[key] as unknown) ?? null,
-  getExtras: (key) => (get().dialogExtras[key] as unknown) ?? null,
+  getData: <T = unknown>(key: DialogKey): T | null =>
+    (get().dialogData[key] as T) ?? null,
+  getExtras: <T = unknown>(key: DialogKey): T | null =>
+    (get().dialogExtras[key] as T) ?? null,
   registerDialog: () => {},
   unregisterDialog: () => {},
   registerSubmitHandler: (handler) => {

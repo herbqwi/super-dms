@@ -96,7 +96,13 @@ export function useDataTable<TData, TValue>(
     options.onVisibleRowsChange?.(paginatedData);
   }, [paginatedData, options]);
 
-  const handleSortingChange = (next: SortingState) => {
+  const handleSortingChange = (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState),
+  ) => {
+    const next =
+      typeof updaterOrValue === "function"
+        ? updaterOrValue(sorting)
+        : updaterOrValue;
     setSorting(next);
     options.onSortingChange?.(next);
   };

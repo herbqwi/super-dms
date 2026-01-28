@@ -92,6 +92,7 @@ export function useAvatarUpload(options: AvatarUploadOptions) {
     currentImage,
     initials,
     isDisabled,
+    isDeleting: options.isDeleting ?? false,
     isDeleteDialogOpen,
     handlePickFile,
     handleKeyDown,

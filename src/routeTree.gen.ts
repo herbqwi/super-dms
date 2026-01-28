@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppClinicsRouteImport } from './routes/_app/clinics'
 
@@ -46,6 +47,11 @@ const AppTransactionsRoute = AppTransactionsRouteImport.update({
   path: '/transactions',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/clinics': typeof AppClinicsRoute
   '/dashboard': typeof AppDashboardRoute
+  '/settings': typeof AppSettingsRoute
   '/transactions': typeof AppTransactionsRoute
   '/users': typeof AppUsersRoute
   '/sign-in': typeof AuthSignInRoute
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/clinics': typeof AppClinicsRoute
   '/dashboard': typeof AppDashboardRoute
+  '/settings': typeof AppSettingsRoute
   '/transactions': typeof AppTransactionsRoute
   '/users': typeof AppUsersRoute
   '/sign-in': typeof AuthSignInRoute
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_app/clinics': typeof AppClinicsRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/_app/transactions': typeof AppTransactionsRoute
   '/_app/users': typeof AppUsersRoute
   '/_auth/sign-in': typeof AuthSignInRoute
@@ -90,11 +99,19 @@ export interface FileRouteTypes {
     | '/'
     | '/clinics'
     | '/dashboard'
+    | '/settings'
     | '/transactions'
     | '/users'
     | '/sign-in'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/clinics' | '/dashboard' | '/transactions' | '/users' | '/sign-in'
+  to:
+    | '/'
+    | '/clinics'
+    | '/dashboard'
+    | '/settings'
+    | '/transactions'
+    | '/users'
+    | '/sign-in'
   id:
     | '__root__'
     | '/'
@@ -102,6 +119,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_app/clinics'
     | '/_app/dashboard'
+    | '/_app/settings'
     | '/_app/transactions'
     | '/_app/users'
     | '/_auth/sign-in'
@@ -157,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -177,6 +202,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppClinicsRoute: typeof AppClinicsRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppTransactionsRoute: typeof AppTransactionsRoute
   AppUsersRoute: typeof AppUsersRoute
 }
@@ -184,6 +210,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppClinicsRoute: AppClinicsRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppTransactionsRoute: AppTransactionsRoute,
   AppUsersRoute: AppUsersRoute,
 }

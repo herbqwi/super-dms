@@ -14,8 +14,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import {
-  StepsDialogClose,
-  StepsDialogFooter,
   StepsDialogStep,
   useStepsDialog
 } from '@/components/common/steps-dialog';

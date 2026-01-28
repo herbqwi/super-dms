@@ -164,6 +164,8 @@ function Select({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileContent, setMobileContent] = useState<React.ReactNode>(null);
   const [mobileTitle, setMobileTitle] = useState<string | undefined>();
+  void mobileTitle;
+  void setMobileTitle;
   const [selectedLabel, setSelectedLabel] = useState<string | undefined>();
   const itemLabelsRef = useRef<Map<string, string>>(new Map());
 
@@ -220,7 +222,7 @@ function Select({
         <MobileSelectSheet
           open={mobileOpen}
           onClose={() => handleSetOpen(false)}
-          title={mobileTitle}
+          title={_mobileTitle}
         >
           {mobileContent}
         </MobileSelectSheet>
@@ -332,7 +334,7 @@ function SelectContent({
   children,
   position = 'popper',
   align = 'center',
-  title,
+  title: _title,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   title?: string;
@@ -366,7 +368,7 @@ function SelectContent({
           className={cn(
             'bg-background-base text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-50 max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border shadow-md',
             position === 'popper' &&
-              'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
+            'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
             className
           )}
           position={position}
@@ -379,7 +381,7 @@ function SelectContent({
             className={cn(
               'relative p-1',
               position === 'popper' &&
-                'h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width) scroll-my-1'
+              'h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width) scroll-my-1'
             )}
             onMouseLeave={() => setHighlightRect(null)}
           >
@@ -460,10 +462,11 @@ function SelectItem({
 
   if (mobileContext) {
     const isSelected = mobileContext.value === value;
-    const { onMouseEnter: _onMouseEnter, ...mobileProps } = props;
+    const labelText = typeof children === 'string' ? children : undefined;
     return (
-      <button
-        type="button"
+      <div
+        role="option"
+        aria-selected={isSelected}
         data-slot="select-item"
         className={cn(
           'relative w-full direction-rtl cursor-pointer flex items-center gap-3 rounded-lg px-3 py-3 text-base outline-hidden select-none transition-colors',
@@ -473,11 +476,10 @@ function SelectItem({
           className
         )}
         onClick={() => mobileContext.onValueChange?.(value, labelText)}
-        {...mobileProps}
       >
         <span className="flex-1 text-start">{children}</span>
         {isSelected && <CheckIcon className="size-5 shrink-0" weight="bold" />}
-      </button>
+      </div>
     );
   }
 

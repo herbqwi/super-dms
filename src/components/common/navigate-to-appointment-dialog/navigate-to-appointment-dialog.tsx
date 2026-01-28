@@ -5,13 +5,13 @@ import { ar, enUS } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
 
 import { DialogWrapper } from '@/components/common/dialog-wrapper';
-import { useDialogsStore } from '@/stores/dialogs';
+import { type NavigateToAppointmentPayload, useDialogsStore } from '@/stores/dialogs';
 
 export function NavigateToAppointmentDialog() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const isOpen = useDialogsStore((state) => state.isOpen('navigateToAppointment'));
-  const event = useDialogsStore((state) => state.getData('navigateToAppointment'));
+  const event = useDialogsStore((state) => state.getData<NavigateToAppointmentPayload>('navigateToAppointment'));
   const closeFn = useDialogsStore((state) => state.close);
   const close = () => closeFn('navigateToAppointment');
   const locale = i18n.language === 'ar' ? ar : enUS;
@@ -30,12 +30,7 @@ export function NavigateToAppointmentDialog() {
 
     close();
     navigate({
-      to: '/treatment-plan/$patientId/$treatmentPlanId',
-      params: {
-        patientId: event.patientId,
-        treatmentPlanId: event.treatmentPlanId
-      },
-      search: { scrollToAppointment: String(event.id) }
+      to: '/dashboard' as never,
     });
   };
 

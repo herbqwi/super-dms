@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
 import { useDialogsStore, type AppointmentDetails } from "@/stores/dialogs";
 

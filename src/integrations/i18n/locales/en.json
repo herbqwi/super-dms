@@ -15,11 +15,41 @@
     "back": "Back",
     "next": "Next",
     "previous": "Previous",
+    "menu": "Menu",
+    "dataTable": {
+      "documents_one": "{{count}} document",
+      "documents_other": "{{count}} documents",
+      "entries_one": "{{count}} entry",
+      "entries_other": "{{count}} entries",
+      "searchPlaceholder": "Search..."
+    },
+    "tooltips": {
+      "clear": "Clear",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "previous": "Previous",
+      "next": "Next",
+      "enterFullscreen": "Enter fullscreen",
+      "exitFullscreen": "Exit fullscreen"
+    },
     "noData": "No data available",
     "error": "Error",
     "success": "Success",
     "warning": "Warning",
-    "info": "Information"
+    "info": "Information",
+    "language": {
+      "english": "English",
+      "arabic": "Arabic"
+    }
+  },
+  "header": {
+    "profile": "Profile",
+    "settings": "Settings",
+    "signOut": "Sign Out",
+    "noName": "No Name",
+    "superAdmin": "Super Admin"
   },
   "auth": {
     "signIn": "Sign In",
@@ -36,7 +66,8 @@
     "dashboard": "Dashboard",
     "users": "Users",
     "clinics": "Clinics",
-    "transactions": "Transactions"
+    "transactions": "Transactions",
+    "settings": "Settings"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -44,9 +75,13 @@
     "totalClinics": "Total Clinics",
     "totalPatients": "Total Patients",
     "userGrowth": "User Growth",
+    "userGrowthSubtitle": "Track new user registrations over time",
     "recentUsers": "Recent Users",
     "weekly": "Weekly",
-    "monthly": "Monthly"
+    "monthly": "Monthly",
+    "noDataTitle": "No Data Available",
+    "noDataWeekly": "No user growth data for this week",
+    "noDataMonthly": "No user growth data for this month"
   },
   "users": {
     "title": "Users",
@@ -105,5 +140,62 @@
     "previous": "Previous",
     "next": "Next",
     "rowsPerPage": "Rows per page"
+  },
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "profile": "Profile",
+      "appearance": "Appearance"
+    },
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "saveSuccess": "Settings saved successfully",
+    "saveError": "Failed to save settings",
+    "leaveWarning": "You have unsaved changes. Are you sure you want to leave?",
+    "profile": {
+      "fullName": "Full name",
+      "userId": "User ID",
+      "email": "Email",
+      "role": "Role",
+      "copy": "Copy",
+      "copied": "Copied",
+      "idCopied": "User ID copied to clipboard",
+      "noName": "No name set",
+      "roles": {
+        "superAdmin": "Super Admin"
+      }
+    },
+    "appearance": {
+      "systemColor": {
+        "title": "System Color",
+        "description": "Choose the primary color for the interface",
+        "starred": "Starred color",
+        "star": "Star this color",
+        "unstar": "Remove from starred",
+        "custom": "Custom color",
+        "remove": "Remove"
+      },
+      "fontSize": {
+        "title": "Font Size",
+        "description": "Adjust the base font size",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "language": {
+        "title": "Language",
+        "description": "Select your preferred language"
+      },
+      "themeMode": {
+        "title": "Theme Mode",
+        "description": "Choose your preferred theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "lightDescription": "Use light theme",
+        "darkDescription": "Use dark theme",
+        "systemDescription": "Follow system preference"
+      }
+    }
   }
 }

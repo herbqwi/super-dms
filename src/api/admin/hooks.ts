@@ -1,34 +1,41 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 
-import { adminKeys } from './keys';
+import {
+  onErrorOrganization,
+  onErrorUser,
+  onMutateDeleteOrganization,
+  onMutateDeleteUser,
+  onMutateGrantSuperAdmin,
+  onMutateRevokeSuperAdmin,
+  onMutateUpdateOrganization,
+  onMutateUpdateUser,
+  onSettledOrganization,
+  onSettledOrganizationWithStats,
+  onSettledUser,
+  onSettledUserWithStats,
+} from "./cache-utils";
+import { adminQueries } from "./keys";
 import {
   deleteAdminOrganization,
   deleteAdminUser,
-  getAdminOrganizations,
-  getAdminStats,
-  getAdminTransactions,
-  getAdminUser,
-  getAdminUsers,
-  getUserGrowth,
   grantSuperAdmin,
   revokeSuperAdmin,
   updateAdminOrganization,
-  updateAdminUser
-} from './requests';
-import type { UpdateOrganizationInput, UpdateUserInput } from './types';
+  updateAdminUser,
+} from "./requests";
+import type { UpdateOrganizationInput, UpdateUserInput } from "./types";
 
 export function useAdminStats() {
-  return useQuery({
-    queryKey: adminKeys.stats(),
-    queryFn: getAdminStats
-  });
+  return useSuspenseQuery(adminQueries.stats());
 }
 
-export function useUserGrowth(period: 'weekly' | 'monthly') {
-  return useQuery({
-    queryKey: adminKeys.userGrowth(period),
-    queryFn: () => getUserGrowth(period)
-  });
+export function useUserGrowth(period: "weekly" | "monthly") {
+  return useSuspenseQuery(adminQueries.userGrowth(period));
 }
 
 export function useAdminUsers(params: {
@@ -37,27 +44,27 @@ export function useAdminUsers(params: {
   search?: string;
   isSuperAdmin?: string;
 }) {
-  return useQuery({
-    queryKey: adminKeys.usersList(params),
-    queryFn: () => getAdminUsers(params)
-  });
+  return useQuery(adminQueries.usersList(params));
 }
 
 export function useAdminUser(id: string) {
-  return useQuery({
-    queryKey: adminKeys.user(id),
-    queryFn: () => getAdminUser(id),
-    enabled: !!id
-  });
+  return useQuery(adminQueries.user(id));
 }
 
 export function useUpdateUser() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateUserInput }) => updateAdminUser(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.users() });
-    }
+    mutationFn: ({ id, data }: { id: string; data: UpdateUserInput }) =>
+      updateAdminUser(id, data),
+    onMutate: async ({ id, data }) => {
+      return onMutateUpdateUser(queryClient, id, data);
+    },
+    onError: (_, { id }, context) => {
+      onErrorUser(queryClient, id, context);
+    },
+    onSettled: (_, __, { id }) => {
+      onSettledUser(queryClient, id);
+    },
   });
 }
 
@@ -65,10 +72,15 @@ export function useDeleteUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteAdminUser(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.users() });
-      queryClient.invalidateQueries({ queryKey: adminKeys.stats() });
-    }
+    onMutate: async (id) => {
+      return onMutateDeleteUser(queryClient, id);
+    },
+    onError: (_, id, context) => {
+      onErrorUser(queryClient, id, context);
+    },
+    onSettled: (_, __, id) => {
+      onSettledUserWithStats(queryClient, id);
+    },
   });
 }
 
@@ -76,9 +88,15 @@ export function useGrantSuperAdmin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => grantSuperAdmin(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.users() });
-    }
+    onMutate: async (id) => {
+      return onMutateGrantSuperAdmin(queryClient, id);
+    },
+    onError: (_, id, context) => {
+      onErrorUser(queryClient, id, context);
+    },
+    onSettled: (_, __, id) => {
+      onSettledUser(queryClient, id);
+    },
   });
 }
 
@@ -86,9 +104,15 @@ export function useRevokeSuperAdmin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => revokeSuperAdmin(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.users() });
-    }
+    onMutate: async (id) => {
+      return onMutateRevokeSuperAdmin(queryClient, id);
+    },
+    onError: (_, id, context) => {
+      onErrorUser(queryClient, id, context);
+    },
+    onSettled: (_, __, id) => {
+      onSettledUser(queryClient, id);
+    },
   });
 }
 
@@ -97,10 +121,7 @@ export function useAdminOrganizations(params: {
   limit: number;
   search?: string;
 }) {
-  return useQuery({
-    queryKey: adminKeys.organizationsList(params),
-    queryFn: () => getAdminOrganizations(params)
-  });
+  return useQuery(adminQueries.organizationsList(params));
 }
 
 export function useUpdateOrganization() {
@@ -108,9 +129,15 @@ export function useUpdateOrganization() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateOrganizationInput }) =>
       updateAdminOrganization(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.organizations() });
-    }
+    onMutate: async ({ id, data }) => {
+      return onMutateUpdateOrganization(queryClient, id, data);
+    },
+    onError: (_, { id }, context) => {
+      onErrorOrganization(queryClient, id, context);
+    },
+    onSettled: (_, __, { id }) => {
+      onSettledOrganization(queryClient, id);
+    },
   });
 }
 
@@ -118,10 +145,15 @@ export function useDeleteOrganization() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteAdminOrganization(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.organizations() });
-      queryClient.invalidateQueries({ queryKey: adminKeys.stats() });
-    }
+    onMutate: async (id) => {
+      return onMutateDeleteOrganization(queryClient, id);
+    },
+    onError: (_, id, context) => {
+      onErrorOrganization(queryClient, id, context);
+    },
+    onSettled: (_, __, id) => {
+      onSettledOrganizationWithStats(queryClient, id);
+    },
   });
 }
 
@@ -131,8 +163,5 @@ export function useAdminTransactions(params: {
   search?: string;
   status?: string;
 }) {
-  return useQuery({
-    queryKey: adminKeys.transactionsList(params),
-    queryFn: () => getAdminTransactions(params)
-  });
+  return useQuery(adminQueries.transactionsList(params));
 }

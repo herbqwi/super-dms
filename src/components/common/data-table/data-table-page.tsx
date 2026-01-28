@@ -16,7 +16,7 @@ import { cn } from '@/utils/common';
 
 interface DataTablePageLabels {
   allTabLabel?: string;
-  entriesLabel?: string;
+  entriesKey?: string;
   entriesIcon?: Icon;
   previousLabel?: string;
   nextLabel?: string;
@@ -106,11 +106,11 @@ export function DataTablePage<
           tabMaxWidth={props.tabs.tabMaxWidth}
         />
       )}
-      <div className="mt-2 md:mt-4 shrink-0">
+      <div className="mt-2 md:mt-4 shrink-0 max-md:mb-1">
         <DataTableActionBar
           dataTable={dataTable}
           action={props.action}
-          entriesLabel={props.labels?.entriesLabel}
+          entriesKey={props.labels?.entriesKey}
           entriesIcon={props.labels?.entriesIcon}
           searchPlaceholder={props.labels?.searchPlaceholder}
           onSearchChange={props.onSearchChange}

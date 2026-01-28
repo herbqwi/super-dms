@@ -1,0 +1,190 @@
+{
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "loading": "جارٍ التحميل...",
+    "search": "بحث",
+    "actions": "الإجراءات",
+    "confirm": "تأكيد",
+    "yes": "نعم",
+    "no": "لا",
+    "close": "إغلاق",
+    "submit": "إرسال",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "dataTable": {
+      "documents_one": "{{count}} مستند",
+      "documents_other": "{{count}} مستندات",
+      "entries_one": "{{count}} إدخال",
+      "entries_other": "{{count}} إدخالات",
+      "searchPlaceholder": "بحث..."
+    },
+    "tooltips": {
+      "clear": "مسح",
+      "previousPage": "الصفحة السابقة",
+      "nextPage": "الصفحة التالية",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "previous": "السابق",
+      "next": "التالي",
+      "enterFullscreen": "ملء الشاشة",
+      "exitFullscreen": "الخروج من ملء الشاشة"
+    },
+    "noData": "لا توجد بيانات متاحة",
+    "error": "خطأ",
+    "success": "نجاح",
+    "warning": "تحذير",
+    "info": "معلومات",
+    "language": {
+      "english": "الإنجليزية",
+      "arabic": "العربية"
+    }
+  },
+  "auth": {
+    "signIn": "تسجيل الدخول",
+    "signOut": "تسجيل الخروج",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "signInTitle": "لوحة المشرف العام",
+    "signInSubtitle": "سجّل دخولك لإدارة نظام إدارة العيادات",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "notSuperAdmin": "ليس لديك صلاحيات المشرف العام"
+  },
+  "sidebar": {
+    "dashboard": "لوحة التحكم",
+    "users": "المستخدمون",
+    "clinics": "العيادات",
+    "transactions": "المعاملات",
+    "settings": "الإعدادات"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "totalUsers": "إجمالي المستخدمين",
+    "totalClinics": "إجمالي العيادات",
+    "totalPatients": "إجمالي المرضى",
+    "userGrowth": "نمو المستخدمين",
+    "userGrowthSubtitle": "تتبع تسجيلات المستخدمين الجدد بمرور الوقت",
+    "recentUsers": "المستخدمون الجدد",
+    "weekly": "أسبوعي",
+    "monthly": "شهري",
+    "noDataTitle": "لا توجد بيانات متاحة",
+    "noDataWeekly": "لا توجد بيانات نمو المستخدمين لهذا الأسبوع",
+    "noDataMonthly": "لا توجد بيانات نمو المستخدمين لهذا الشهر"
+  },
+  "users": {
+    "title": "المستخدمون",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "role": "الدور",
+    "organizations": "المنظمات",
+    "createdAt": "تاريخ الإنشاء",
+    "superAdmin": "مشرف عام",
+    "regularUser": "مستخدم عادي",
+    "editUser": "تعديل المستخدم",
+    "deleteUser": "حذف المستخدم",
+    "grantSuperAdmin": "منح صلاحيات المشرف العام",
+    "revokeSuperAdmin": "إلغاء صلاحيات المشرف العام",
+    "deleteConfirmTitle": "حذف المستخدم",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء.",
+    "userDeleted": "تم حذف المستخدم بنجاح",
+    "userUpdated": "تم تحديث المستخدم بنجاح",
+    "superAdminGranted": "تم منح صلاحيات المشرف العام",
+    "superAdminRevoked": "تم إلغاء صلاحيات المشرف العام"
+  },
+  "clinics": {
+    "title": "العيادات",
+    "name": "الاسم",
+    "slug": "المعرّف",
+    "members": "الأعضاء",
+    "patients": "المرضى",
+    "subscription": "الاشتراك",
+    "createdAt": "تاريخ الإنشاء",
+    "editClinic": "تعديل العيادة",
+    "deleteClinic": "حذف العيادة",
+    "deleteConfirmTitle": "حذف العيادة",
+    "deleteConfirmMessage": "هل أنت متأكد من حذف هذه العيادة؟ سيؤدي ذلك إلى حذف جميع بيانات العيادة بما في ذلك المرضى والمواعيد والفواتير نهائياً. لا يمكن التراجع عن هذا الإجراء.",
+    "clinicDeleted": "تم حذف العيادة بنجاح",
+    "clinicUpdated": "تم تحديث العيادة بنجاح"
+  },
+  "transactions": {
+    "title": "المعاملات",
+    "invoiceNumber": "رقم الفاتورة",
+    "clinic": "العيادة",
+    "patient": "المريض",
+    "amount": "المبلغ",
+    "status": "الحالة",
+    "date": "التاريخ",
+    "paid": "مدفوع",
+    "pending": "قيد الانتظار",
+    "partial": "جزئي",
+    "overdue": "متأخر",
+    "cancelled": "ملغي",
+    "draft": "مسودة"
+  },
+  "pagination": {
+    "showing": "عرض",
+    "of": "من",
+    "results": "نتائج",
+    "previous": "السابق",
+    "next": "التالي",
+    "rowsPerPage": "عدد الصفوف في الصفحة"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "tabs": {
+      "general": "عام",
+      "appearance": "المظهر"
+    },
+    "cancel": "إلغاء",
+    "saveChanges": "حفظ التغييرات",
+    "saveSuccess": "تم حفظ الإعدادات بنجاح",
+    "saveError": "فشل في حفظ الإعدادات",
+    "leaveWarning": "لديك تغييرات غير محفوظة. هل أنت متأكد من المغادرة؟",
+    "general": {
+      "accountInfo": "معلومات الحساب",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "superAdmin": "مشرف عام",
+      "systemInfo": "معلومات النظام",
+      "version": "الإصدار",
+      "environment": "البيئة"
+    },
+    "appearance": {
+      "systemColor": {
+        "title": "لون النظام",
+        "description": "اختر اللون الرئيسي للواجهة",
+        "starred": "لون مميز",
+        "star": "تمييز هذا اللون",
+        "unstar": "إزالة من المميز",
+        "custom": "لون مخصص",
+        "remove": "إزالة"
+      },
+      "fontSize": {
+        "title": "حجم الخط",
+        "description": "ضبط حجم الخط الأساسي",
+        "small": "صغير",
+        "medium": "متوسط",
+        "large": "كبير"
+      },
+      "language": {
+        "title": "اللغة",
+        "description": "اختر لغتك المفضلة"
+      },
+      "themeMode": {
+        "title": "وضع السمة",
+        "description": "اختر السمة المفضلة لديك",
+        "light": "فاتح",
+        "dark": "داكن",
+        "system": "النظام",
+        "lightDescription": "استخدام السمة الفاتحة",
+        "darkDescription": "استخدام السمة الداكنة",
+        "systemDescription": "اتباع تفضيلات النظام"
+      }
+    }
+  }
+}

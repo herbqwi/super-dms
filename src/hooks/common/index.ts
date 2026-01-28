@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useCountDown } from "./use-count-down";
 
@@ -50,12 +50,14 @@ export function useCurrentTime() {
 
 export function usePermissions() {
   return {
-    hasPermission: () => true,
-    hasAnyPermission: () => true,
-    hasAllPermissions: () => true,
+    hasPermission: (_p?: unknown) => true,
+    hasAnyPermission: (_ps?: unknown[]) => true,
+    hasAllPermissions: (_ps?: unknown[]) => true,
   };
 }
 
 export { useCountDown };
 
 export type { CountDownSegment } from "./use-count-down";
+
+export * from "./simple-date-picker";

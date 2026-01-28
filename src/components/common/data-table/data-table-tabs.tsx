@@ -5,7 +5,7 @@ import type { DataTableHook } from '@/hooks/common/data-table';
 
 interface DataTableTabsProps<TData> {
   dataTable: DataTableHook<TData>;
-  tabs: DataTableTab[];
+  tabs: DataTableTab<TData>[];
   allLabel?: string;
   tabMinWidth?: number;
   tabMaxWidth?: number;

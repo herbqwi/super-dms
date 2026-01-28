@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router';
 
-import { Sidebar } from '@/components/pages/_app/side-bar';
+import { MobileSidebarDrawer, Sidebar } from '@/components/pages/_app/side-bar';
 import { authClient } from '@/lib/auth-client';
 
 export const Route = createFileRoute('/_app')({
@@ -15,10 +15,11 @@ export const Route = createFileRoute('/_app')({
 
 function AppLayout() {
   return (
-    <main className="flex h-dvh overflow-hidden">
+    <main className="flex-1 flex overflow-y-hidden h-dvh">
       <Sidebar />
-      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 overflow-y-auto p-6">
+      <MobileSidebarDrawer className="md:hidden" />
+      <div className="flex-1 min-w-0 flex flex-col overflow-y-hidden">
+        <div className="flex-1 min-h-0 overflow-y-hidden">
           <Outlet />
         </div>
       </div>

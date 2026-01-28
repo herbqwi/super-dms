@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 export interface CountDownSegment {
   label: string;
   value: number;
@@ -28,10 +30,9 @@ function buildSegments(targetDate: Date): CountDownSegment[] {
 
 export function useCountDown(options: UseCountDownOptions) {
   const getSegments = () => buildSegments(options.targetDate);
-  const [segments, setSegments] =
-    React.useState<CountDownSegment[]>(getSegments);
+  const [segments, setSegments] = useState<CountDownSegment[]>(getSegments);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const tick = () => {
       const next = getSegments();
       setSegments(next);

@@ -1,1 +1,1 @@
-export { UserGrowthSection } from './user-growth-section';
+export { UserGrowthSection } from "./user-growth-section";

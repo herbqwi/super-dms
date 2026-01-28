@@ -21,8 +21,10 @@ export interface UseDateTimePickerReturn {
   minutes: number;
   isAm: boolean;
   selectedDuration?: number;
+  durationHours: number;
+  durationMinutes: number;
   selectionMode: DateTimeSelectionMode;
-  clockRef: React.RefObject<HTMLDivElement>;
+  clockRef: React.RefObject<HTMLDivElement | null>;
   setSelectionMode: (mode: DateTimeSelectionMode) => void;
   handleDateSelect: (day: number) => void;
   handleDateSelectWithOffset: (day: number, monthOffset: number) => void;
@@ -36,6 +38,7 @@ export interface UseDateTimePickerReturn {
   handleFlexibleTimeInput: (input: string) => boolean;
   handleDurationInput: (input: string) => boolean;
   selectDuration: (minutes: number) => void;
+  handleDurationSelect: (minutes: number) => void;
   getFinalDateTime: () => Date | null;
   dateInputError: boolean;
   timeInputError: boolean;
@@ -219,6 +222,11 @@ export function useDateTimePicker(
     );
   };
 
+  const durationHours =
+    selectedDuration !== undefined ? Math.floor(selectedDuration / 60) : 0;
+  const durationMinutes =
+    selectedDuration !== undefined ? selectedDuration % 60 : 0;
+
   return {
     selectedDate,
     month,
@@ -230,6 +238,8 @@ export function useDateTimePicker(
     minutes,
     isAm,
     selectedDuration,
+    durationHours,
+    durationMinutes,
     selectionMode,
     clockRef,
     setSelectionMode,
@@ -245,6 +255,7 @@ export function useDateTimePicker(
     handleFlexibleTimeInput,
     handleDurationInput,
     selectDuration,
+    handleDurationSelect: selectDuration,
     getFinalDateTime,
     dateInputError: false,
     timeInputError: false,

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 
-import type { Container, SingleOrMultiple } from '@tsparticles/engine';
+import type { Container, Engine, SingleOrMultiple } from '@tsparticles/engine';
 import Particles, { initParticlesEngine } from '@tsparticles/react';
 import { loadSlim } from '@tsparticles/slim';
 import { motion, useAnimation } from 'framer-motion';
@@ -22,7 +22,7 @@ interface SparklesCoreProps {
 export function SparklesCore(props: SparklesCoreProps) {
   const [init, setInit] = useState(false);
   useEffect(() => {
-    initParticlesEngine(async (engine) => {
+    initParticlesEngine(async (engine: Engine) => {
       await loadSlim(engine);
     }).then(() => {
       setInit(true);

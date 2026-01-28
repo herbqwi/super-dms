@@ -111,7 +111,6 @@ export function BigCalendar(props: BigCalendarProps) {
     })
   );
 
-  const workingHours = props.workingHours ?? DEFAULT_WORKING_HOURS;
 
   const calculateSnappedMinutes = useCallback(
     (deltaY: number, originalStartDate: Date): number => {

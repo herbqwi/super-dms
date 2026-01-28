@@ -1,0 +1,35 @@
+import type { Locale } from "@/integrations/i18n/config";
+
+import type { FontSize, ThemeMode } from "@/stores/user-preferences";
+
+export type SettingsTab = "profile" | "appearance";
+
+export interface AppearanceSettings {
+  primaryColor: string;
+  fontSize: FontSize;
+  theme: ThemeMode;
+  language: Locale;
+}
+
+export interface ColorOption {
+  value: string;
+  label: string;
+}
+
+export interface FontSizeOption {
+  value: FontSize;
+  labelKey: string;
+}
+
+export interface ThemeModeOption {
+  value: ThemeMode;
+  labelKey: string;
+  descriptionKey: string;
+}
+
+export interface LanguageOption {
+  value: Locale;
+  labelKey: string;
+  nativeLabel: string;
+  countryCode: string;
+}

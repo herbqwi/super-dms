@@ -74,15 +74,15 @@ export function LimitedActionButton(props: LimitedActionButtonProps) {
     );
   }
 
+  const ActionIcon = props.action.icon;
   return (
     <Button
       variant="primary"
       size="lgp"
       onClick={props.action.onClick}
-      prefixIcon={props.action.icon}
-      prefixIconProps={{ weight: 'regular', className: 'size-5' }}
       loading={props.action.loading}
     >
+      {ActionIcon && <ActionIcon weight="regular" className="size-5" />}
       {props.action.label}
     </Button>
   );
