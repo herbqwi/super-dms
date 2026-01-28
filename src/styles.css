@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@import './styles/base.css';
+@import './styles/colors.css';
+@import './styles/theme.css';
+@import './styles/utils.css';
+@import './styles/fonts.css';
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant starting (&[data-starting-style]);
+@custom-variant ending (&[data-ending-style]);
+
+:root {
+  --destructive-foreground: var(--color-red-700);
+}
+
+.dark {
+  --destructive-foreground: var(--color-red-400);
+}
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -1,0 +1,72 @@
+import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { ar, enUS } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
+
+import { useCalendarContext } from '../calendar-context';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip';
+import { rangeText } from '@/utils/common/big-calendar';
+
+export function DateNavigator() {
+  const calendar = useCalendarContext();
+  const { t, i18n } = useTranslation();
+
+  const locale = i18n.language === 'ar' ? ar : enUS;
+
+  return (
+    <div className="flex flex-col gap-y-6.5">
+      <div className="flex items-center gap-2">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="equal"
+                  className="size-9 md:size-10"
+                  onClick={calendar.goToPrevious}
+                  aria-label={t('common.tooltips.previous')}
+                />
+              }
+            >
+              <CaretLeftIcon className="size-5 md:size-6 text-text-tertiary rtl:rotate-180" />
+            </TooltipTrigger>
+            <TooltipContent>{t('common.tooltips.previous')}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <p className="text-sm md:text-lg text-text-primary">
+          {rangeText(
+            calendar.view,
+            calendar.selectedDate,
+            calendar.weekStartsOn,
+            locale,
+            calendar.rangeDays
+          )}
+        </p>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="equal"
+                  className="size-9 md:size-10"
+                  onClick={calendar.goToNext}
+                  aria-label={t('common.tooltips.next')}
+                />
+              }
+            >
+              <CaretRightIcon className="size-5 md:size-6 text-text-tertiary rtl:rotate-180" />
+            </TooltipTrigger>
+            <TooltipContent>{t('common.tooltips.next')}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    </div>
+  );
+}

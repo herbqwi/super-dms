@@ -1,0 +1,98 @@
+import { useMemo } from 'react';
+
+import type { CalendarCell, CalendarEvent } from '@/@types/common/big-calendar';
+import { isToday } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+
+import { useCalendarContext } from '../../calendar-context';
+import { EventBullet } from '../../shared/event-bullet';
+import { MonthEventBadge } from '../../shared/month-event-badge';
+import { cn } from '@/utils/common';
+import { getMonthCellEvents } from '@/utils/common/big-calendar';
+
+interface DayCellProps {
+  cell: CalendarCell;
+  events: CalendarEvent[];
+  isFirstColumn: boolean;
+}
+
+const MAX_VISIBLE_EVENTS = 1;
+
+export function DayCell(props: DayCellProps) {
+  const { t } = useTranslation();
+  const calendar = useCalendarContext();
+
+  const { day, currentMonth, date } = props.cell;
+
+  const cellEvents = useMemo(
+    () => getMonthCellEvents(date, props.events),
+    [date, props.events]
+  );
+
+  const handleClick = () => {
+    calendar.setSelectedDate(date);
+    calendar.setRangeDays(1);
+    calendar.setView('range');
+  };
+
+  const hiddenEventsCount = Math.max(0, cellEvents.length - MAX_VISIBLE_EVENTS);
+
+  return (
+    <div
+      className={cn(
+        'flex h-[139px] flex-col gap-1 border-s border-t py-1.5 lg:pb-2 lg:pt-1',
+        props.isFirstColumn && 'border-s-0'
+      )}
+    >
+      <button
+        onClick={handleClick}
+        className={cn(
+          'flex size-6 translate-x-1 items-center justify-center rounded-full text-xs font-semibold hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring lg:px-2 rtl:-translate-x-1',
+          !currentMonth && 'opacity-20',
+          isToday(date) &&
+            'bg-primary font-bold text-primary-foreground hover:bg-primary'
+        )}
+      >
+        {day}
+      </button>
+      <div
+        className={cn(
+          'flex h-6 gap-1 px-2 lg:flex-1 lg:flex-col lg:gap-2 lg:px-0',
+          !currentMonth && 'opacity-50'
+        )}
+      >
+        {Array.from({ length: MAX_VISIBLE_EVENTS }).map((_, position) => {
+          const event = cellEvents.find((e) => e.position === position);
+          const eventKey = event
+            ? `event-${event.id}-${position}`
+            : `empty-${position}`;
+          return (
+            <div key={eventKey} className="lg:flex-1">
+              {event && (
+                <>
+                  <EventBullet className="lg:hidden" color={event.color} />
+                  <MonthEventBadge className="hidden lg:flex" event={event} />
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {hiddenEventsCount > 0 && (
+        <button
+          type="button"
+          onClick={handleClick}
+          className={cn(
+            'h-4.5 w-full px-1.5 text-start text-xs font-semibold text-muted-foreground rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            !currentMonth && 'opacity-50'
+          )}
+        >
+          <span className="sm:hidden">+{hiddenEventsCount}</span>
+          <span className="hidden sm:inline">
+            {t('bigCalendar.monthView.more', { count: hiddenEventsCount })}
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}

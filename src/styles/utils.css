@@ -1,0 +1,65 @@
+@utility full-center {
+  justify-content: center;
+  align-items: center;
+}
+
+@utility scrollbar-gutter-stable {
+  scrollbar-gutter: stable;
+}
+
+@utility touch-manipulation {
+  touch-action: manipulation;
+}
+
+@utility tap-highlight-transparent {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility overscroll-contain {
+  overscroll-behavior: contain;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  width: 6px;
+  background: transparent;
+}
+
+.scrollbar-hidden::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+
+.scrollbar-hidden {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.scrollbar-hidden:hover::-webkit-scrollbar-thumb,
+.hover\:scrollbar-visible:hover::-webkit-scrollbar-thumb {
+  background: var(--border-dark);
+}
+
+.scrollbar-hidden:hover,
+.hover\:scrollbar-visible:hover {
+  scrollbar-color: var(--border-dark) transparent;
+}

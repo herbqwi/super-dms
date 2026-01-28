@@ -1,0 +1,62 @@
+import { createContext, useContext } from 'react';
+
+import type {
+  BigCalendarProps,
+  CalendarEvent
+} from '@/@types/common/big-calendar';
+
+import type { UseBigCalendarReturn } from '@/hooks/common/big-calendar';
+
+export interface CalendarContextValue extends UseBigCalendarReturn {
+  activeEventId: CalendarEvent['id'] | null;
+  disableDragDrop: boolean;
+  onEventPress?: (event: CalendarEvent) => void;
+  onEventDrop?: (
+    event: CalendarEvent,
+    newStartDate: Date,
+    newEndDate: Date
+  ) => void;
+  onEventDoctorChange?: (
+    event: CalendarEvent,
+    newDoctorId: string,
+    newStartDate: Date,
+    newEndDate: Date
+  ) => void;
+  onEventResize?: (event: CalendarEvent, newEndDate: Date) => void;
+  onEventsDelete?: (events: CalendarEvent[]) => void;
+  onDatePress?: (date: Date) => void;
+  onTimeSlotPress?: (date: Date, hour: number, minute: number) => void;
+  onTimeSlotWithDoctorPress?: (
+    date: Date,
+    hour: number,
+    minute: number,
+    doctorId: string
+  ) => void;
+  onFullScreenToggle?: () => void;
+  isFullScreen?: boolean;
+  classNames?: BigCalendarProps['classNames'];
+  renderers?: BigCalendarProps['renderers'];
+  showViewSwitcher: boolean;
+  showDateNavigator: boolean;
+  showFullScreenButton: boolean;
+  showCountSection?: boolean;
+  selectedEventIds: Set<CalendarEvent['id']>;
+  isEventSelected: (eventId: CalendarEvent['id']) => boolean;
+  toggleEventSelection: (event: CalendarEvent) => void;
+  clearSelectedEvents: () => void;
+  deleteSelectedEvents: () => void;
+  targetDoctorId: string | null;
+  setTargetDoctorId: (doctorId: string | null) => void;
+}
+
+export const CalendarContext = createContext<CalendarContextValue | null>(null);
+
+export function useCalendarContext(): CalendarContextValue {
+  const context = useContext(CalendarContext);
+  if (!context) {
+    throw new Error(
+      'useCalendarContext must be used within a CalendarProvider'
+    );
+  }
+  return context;
+}

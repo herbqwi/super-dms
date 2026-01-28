@@ -1,0 +1,57 @@
+import type {
+  CalendarDoctor,
+  CalendarEvent
+} from '@/@types/common/big-calendar';
+
+import { UserAvatar } from '@/components/ui/avatar';
+import { cn } from '@/utils/common';
+
+interface DoctorHeaderRowProps {
+  doctors: CalendarDoctor[];
+  eventsByDoctorId: Map<string, CalendarEvent[]>;
+  columnWidth: number;
+}
+
+export function DoctorHeaderRow(props: DoctorHeaderRowProps) {
+  return (
+    <>
+      {props.doctors.map((doctor) => {
+        const doctorEvents = props.eventsByDoctorId.get(doctor.id);
+        const hasNoAppointments = !doctorEvents || doctorEvents.length === 0;
+
+        return (
+          <div
+            key={doctor.id}
+            className={cn(
+              'shrink-0 border-e last:border-e-0 h-14 px-3 py-2 bg-background-surface/50',
+              hasNoAppointments && 'bg-muted/50'
+            )}
+            style={{ width: `${props.columnWidth}px` }}
+          >
+            <div
+              className={cn(
+                'flex items-center gap-2',
+                hasNoAppointments && 'opacity-50 grayscale'
+              )}
+            >
+              <UserAvatar
+                name={doctor.name}
+                imageUrl={doctor.avatar}
+                size="sm"
+                style={{ backgroundColor: doctor.color }}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-text-primary truncate">
+                  {doctor.name}
+                </p>
+                <p className="text-xs text-text-secondary truncate">
+                  {doctor.specialty}
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}

@@ -1,0 +1,665 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import type {
+  BigCalendarProps,
+  CalendarEvent,
+  RangeDays
+} from '@/@types/common/big-calendar';
+import {
+  DndContext,
+  DragOverlay,
+  MouseSensor,
+  TouchSensor,
+  useDndMonitor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
+import { addDays, addMinutes, differenceInMinutes, parseISO } from 'date-fns';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+
+import { CalendarContext } from './calendar-context';
+import { CalendarHeader } from './header/calendar-header';
+import { MonthEventBadge } from './shared/month-event-badge';
+import { CalendarDoctorView } from './views/doctor-view/calendar-doctor-view';
+import { CalendarMonthView } from './views/month-view/calendar-month-view';
+import { CalendarRangeView } from './views/range-view/calendar-range-view';
+import { useBreakpoint } from '@/hooks/common';
+import { useBigCalendar } from '@/hooks/common/big-calendar';
+import { useDirection } from '@/hooks/common/use-direction';
+import { type AppointmentDetails, useDialogsStore } from '@/stores/dialogs';
+import { cn } from '@/utils/common';
+import {
+  DEFAULT_VISIBLE_HOURS,
+  DEFAULT_WORKING_HOURS,
+  MINUTES_PER_SNAP,
+  PIXELS_PER_HOUR,
+  calculateSnappedMoveMinutes,
+  calculateSnappedResizeMinutes,
+  filterEventsByView
+} from '@/utils/common/big-calendar';
+
+interface DragMoveMonitorProps {
+  onPreviewDeltaChange: (delta: number) => void;
+  calculateSnappedMinutes: (deltaY: number, originalStartDate: Date) => number;
+}
+
+function DragMoveMonitor(props: DragMoveMonitorProps) {
+  useDndMonitor({
+    onDragMove(event) {
+      const calendarEvent = event.active.data.current?.event as
+        | CalendarEvent
+        | undefined;
+      const type = event.active.data.current?.type as
+        | 'move'
+        | 'resize'
+        | undefined;
+
+      if (type === 'move' && calendarEvent) {
+        const originalStart = parseISO(calendarEvent.startDate);
+        const snapped = props.calculateSnappedMinutes(
+          event.delta.y,
+          originalStart
+        );
+        props.onPreviewDeltaChange(snapped);
+      }
+    }
+  });
+
+  return null;
+}
+
+export function BigCalendar(props: BigCalendarProps) {
+  const { t } = useTranslation();
+  const direction = useDirection();
+  const { isMobile } = useBreakpoint();
+  const [hideEscapeHint, setHideEscapeHint] = useState(true);
+  const [activeEvent, setActiveEvent] = useState<CalendarEvent | null>(null);
+  const [draggedHeight, setDraggedHeight] = useState(0);
+  const [previewDeltaMinutes, setPreviewDeltaMinutes] = useState(0);
+  const [pendingMoves, setPendingMoves] = useState<
+    Map<CalendarEvent['id'], { startDate: string; endDate: string }>
+  >(new Map());
+  const [pendingResizes, setPendingResizes] = useState<
+    Map<CalendarEvent['id'], { endDate: string }>
+  >(new Map());
+  const [selectedEventIds, setSelectedEventIds] = useState<
+    Set<CalendarEvent['id']>
+  >(() => new Set());
+  const [targetDoctorId, setTargetDoctorId] = useState<string | null>(null);
+  const openFn = useDialogsStore((state) => state.open);
+  const openAppointmentDetailsDialog = (data: AppointmentDetails) =>
+    openFn('appointmentDetails', data);
+
+  const {
+    isFullScreen,
+    onFullScreenToggle,
+    onEventDrop,
+    onEventResize,
+    onEventDoctorChange
+  } = props;
+
+  const effectiveRangeDays = isMobile ? 1 : props.rangeDays;
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, {
+      activationConstraint: { distance: 8 }
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 5 }
+    })
+  );
+
+  const workingHours = props.workingHours ?? DEFAULT_WORKING_HOURS;
+
+  const calculateSnappedMinutes = useCallback(
+    (deltaY: number, originalStartDate: Date): number => {
+      return calculateSnappedMoveMinutes(deltaY, originalStartDate);
+    },
+    []
+  );
+
+  const calculateResizeMinutes = useCallback(
+    (deltaY: number, calendarEvent: CalendarEvent | null): number => {
+      if (!calendarEvent) {
+        // Fallback if no event provided (shouldn't happen in practice)
+        const rawMinutes = (deltaY / PIXELS_PER_HOUR) * 60;
+        return Math.round(rawMinutes / MINUTES_PER_SNAP) * MINUTES_PER_SNAP;
+      }
+      const startDate = parseISO(calendarEvent.startDate);
+      const endDate = parseISO(calendarEvent.endDate);
+      return calculateSnappedResizeMinutes(deltaY, endDate, startDate);
+    },
+    []
+  );
+
+  const handleDragStart = useCallback((event: DragStartEvent) => {
+    const calendarEvent = event.active.data.current?.event as
+      | CalendarEvent
+      | undefined;
+    const type = event.active.data.current?.type as
+      | 'move'
+      | 'resize'
+      | undefined;
+    const getHeight = event.active.data.current?.getHeight as
+      | (() => number)
+      | undefined;
+
+    if (calendarEvent && type === 'move') {
+      setActiveEvent(calendarEvent);
+      setDraggedHeight(getHeight?.() ?? 0);
+      setPreviewDeltaMinutes(0);
+    }
+  }, []);
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const calendarEvent = event.active.data.current?.event as
+        | CalendarEvent
+        | undefined;
+      const type = event.active.data.current?.type as
+        | 'move'
+        | 'resize'
+        | undefined;
+
+      if (type === 'move') {
+        const gridElement = document.querySelector(
+          '[data-calendar-grid]'
+        ) as HTMLElement;
+        const rangeDays = props.rangeDays ?? 1;
+        let dayOffset = 0;
+
+        if (gridElement && rangeDays > 1) {
+          const columnWidth = gridElement.offsetWidth / rangeDays;
+          const deltaX = direction === 'rtl' ? -event.delta.x : event.delta.x;
+          const rawOffset = Math.round(deltaX / columnWidth);
+          dayOffset = Math.max(
+            -(rangeDays - 1),
+            Math.min(rangeDays - 1, rawOffset)
+          );
+        }
+
+        const originalStart = calendarEvent
+          ? parseISO(calendarEvent.startDate)
+          : new Date();
+        const snappedMinutes = calculateSnappedMinutes(
+          event.delta.y,
+          originalStart
+        );
+
+        const originalDoctorId = calendarEvent?.dentistId;
+        const doctorChanged =
+          targetDoctorId &&
+          originalDoctorId &&
+          targetDoctorId !== originalDoctorId;
+        const hasTimeChange = snappedMinutes !== 0 || dayOffset !== 0;
+
+        if (calendarEvent && (hasTimeChange || doctorChanged)) {
+          const originalEnd = parseISO(calendarEvent.endDate);
+          const duration = differenceInMinutes(originalEnd, originalStart);
+          const newStartDate = addMinutes(
+            addDays(originalStart, dayOffset),
+            snappedMinutes
+          );
+          const newEndDate = addMinutes(newStartDate, duration);
+
+          if (doctorChanged && onEventDoctorChange) {
+            onEventDoctorChange(
+              calendarEvent,
+              targetDoctorId,
+              newStartDate,
+              newEndDate
+            );
+          } else if (hasTimeChange) {
+            setPendingMoves((prev) => {
+              const next = new Map(prev);
+              next.set(calendarEvent.id, {
+                startDate: newStartDate.toISOString(),
+                endDate: newEndDate.toISOString()
+              });
+              return next;
+            });
+            onEventDrop?.(calendarEvent, newStartDate, newEndDate);
+          }
+        }
+
+        setActiveEvent(null);
+        setTargetDoctorId(null);
+        setPreviewDeltaMinutes(0);
+      } else if (type === 'resize') {
+        const snappedMinutes = calculateResizeMinutes(
+          event.delta.y,
+          calendarEvent ?? null
+        );
+
+        if (calendarEvent && snappedMinutes !== 0) {
+          const originalEnd = parseISO(calendarEvent.endDate);
+          const newEndDate = addMinutes(originalEnd, snappedMinutes);
+          setPendingResizes((prev) => {
+            const next = new Map(prev);
+            next.set(calendarEvent.id, { endDate: newEndDate.toISOString() });
+            return next;
+          });
+          onEventResize?.(calendarEvent, newEndDate);
+        }
+      }
+    },
+    [
+      calculateSnappedMinutes,
+      calculateResizeMinutes,
+      onEventDrop,
+      onEventResize,
+      onEventDoctorChange,
+      props.rangeDays,
+      direction,
+      targetDoctorId
+    ]
+  );
+
+  const handleDragCancel = useCallback(() => {
+    setActiveEvent(null);
+    setTargetDoctorId(null);
+    setPreviewDeltaMinutes(0);
+  }, []);
+
+  const handlePreviewDeltaChange = useCallback((delta: number) => {
+    setPreviewDeltaMinutes(delta);
+  }, []);
+
+  const calendarState = useBigCalendar({
+    events: props.events,
+    users: props.users,
+    doctors: props.doctors,
+    view: props.view,
+    defaultView: props.defaultView,
+    onViewChange: props.onViewChange,
+    rangeDays: effectiveRangeDays,
+    defaultRangeDays: isMobile ? 1 : props.defaultRangeDays,
+    onRangeDaysChange: props.onRangeDaysChange,
+    selectedDate: props.selectedDate,
+    defaultSelectedDate: props.defaultSelectedDate,
+    onSelectedDateChange: props.onSelectedDateChange,
+    selectedUserId: props.selectedUserId,
+    defaultSelectedUserId: props.defaultSelectedUserId,
+    onSelectedUserIdChange: props.onSelectedUserIdChange,
+    weekStartsOn: props.weekStartsOn ?? 0,
+    visibleHours: props.visibleHours ?? DEFAULT_VISIBLE_HOURS,
+    workingHours: props.workingHours ?? DEFAULT_WORKING_HOURS,
+    badgeVariant: props.badgeVariant ?? 'colored'
+  });
+
+  const selectedEvents = useMemo(() => {
+    if (selectedEventIds.size === 0) return [];
+    return calendarState.events.filter((event) =>
+      selectedEventIds.has(event.id)
+    );
+  }, [calendarState.events, selectedEventIds]);
+
+  const applyPendingOverrides = useCallback(
+    (event: CalendarEvent): CalendarEvent => {
+      const moveOverride = pendingMoves.get(event.id);
+      const resizeOverride = pendingResizes.get(event.id);
+      if (!moveOverride && !resizeOverride) return event;
+      return {
+        ...event,
+        startDate: moveOverride?.startDate ?? event.startDate,
+        endDate:
+          resizeOverride?.endDate ?? moveOverride?.endDate ?? event.endDate
+      };
+    },
+    [pendingMoves, pendingResizes]
+  );
+
+  const eventsWithOverrides = useMemo(() => {
+    if (pendingMoves.size === 0 && pendingResizes.size === 0) {
+      return calendarState.events;
+    }
+    return calendarState.events.map(applyPendingOverrides);
+  }, [
+    applyPendingOverrides,
+    calendarState.events,
+    pendingMoves.size,
+    pendingResizes.size
+  ]);
+
+  const filteredEventsWithOverrides = useMemo(() => {
+    if (pendingMoves.size === 0 && pendingResizes.size === 0) {
+      return calendarState.filteredEvents;
+    }
+    return filterEventsByView(
+      eventsWithOverrides,
+      calendarState.selectedDate,
+      calendarState.selectedUserId,
+      calendarState.view,
+      calendarState.weekStartsOn,
+      calendarState.rangeDays
+    );
+  }, [
+    calendarState.filteredEvents,
+    calendarState.rangeDays,
+    calendarState.selectedDate,
+    calendarState.selectedUserId,
+    calendarState.view,
+    calendarState.weekStartsOn,
+    eventsWithOverrides,
+    pendingMoves.size,
+    pendingResizes.size
+  ]);
+
+  const isEventSelected = useCallback(
+    (eventId: CalendarEvent['id']) => selectedEventIds.has(eventId),
+    [selectedEventIds]
+  );
+
+  const toggleEventSelection = useCallback((event: CalendarEvent) => {
+    setSelectedEventIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(event.id)) {
+        next.delete(event.id);
+      } else {
+        next.add(event.id);
+      }
+      return next;
+    });
+  }, []);
+
+  const clearSelectedEvents = useCallback(() => {
+    setSelectedEventIds((prev) => (prev.size === 0 ? prev : new Set()));
+  }, []);
+
+  const deleteSelectedEvents = useCallback(() => {
+    if (!props.onEventsDelete || selectedEventIds.size === 0) return;
+    props.onEventsDelete(selectedEvents);
+    clearSelectedEvents();
+  }, [
+    props.onEventsDelete,
+    selectedEventIds.size,
+    selectedEvents,
+    clearSelectedEvents
+  ]);
+
+  const handleInternalEventPress = useCallback(
+    (event: CalendarEvent) => {
+      if (props.onEventPress) {
+        props.onEventPress(event);
+        return;
+      }
+      const statuses: Array<
+        'registered' | 'confirmed' | 'cancelled' | 'completed'
+      > = ['registered', 'confirmed', 'completed'];
+      const paymentStatuses: Array<'unpaid' | 'partially_paid' | 'paid'> = [
+        'unpaid',
+        'partially_paid',
+        'paid'
+      ];
+      const treatmentKeys = [
+        'rootCanal',
+        'toothExtraction',
+        'dentalCleaning',
+        'crownPlacement',
+        'filling'
+      ] as const;
+      const randomTreatmentKey =
+        treatmentKeys[Math.floor(Math.random() * treatmentKeys.length)];
+      const appointmentDetails: AppointmentDetails = {
+        ...event,
+        reservationId: `RSVA${String(event.id).padStart(4, '0')}`,
+        status: statuses[Math.floor(Math.random() * statuses.length)],
+        notes: event.description || t('appointmentDetails.noNotes'),
+        treatment: t(`appointmentDetails.treatments.${randomTreatmentKey}`),
+        paymentStatus:
+          paymentStatuses[Math.floor(Math.random() * paymentStatuses.length)],
+        billId: `#${Math.floor(10000 + Math.random() * 90000)}`,
+        patientPhone: '+1 (409)-832-3913',
+        patientEmail: `${event.patientName.toLowerCase().replace(/\s+/g, '.')}@mail.com`,
+        patientBirthDate: 'January 21, 2002',
+        patientGender: 'male',
+        patientAddress: '4337 Lynn Ogden Lane, Beaumont, TX 77701'
+      };
+      openAppointmentDetailsDialog(appointmentDetails);
+    },
+    [props.onEventPress, openAppointmentDetailsDialog, t]
+  );
+
+  const contextValue = {
+    ...calendarState,
+    events: eventsWithOverrides,
+    filteredEvents: filteredEventsWithOverrides,
+    activeEventId: activeEvent?.id ?? null,
+    disableDragDrop: props.disableDragDrop ?? false,
+    onEventPress: handleInternalEventPress,
+    onEventDrop: props.onEventDrop,
+    onEventDoctorChange: props.onEventDoctorChange,
+    onEventResize: props.onEventResize,
+    onEventsDelete: props.onEventsDelete,
+    onDatePress: props.onDatePress,
+    onTimeSlotPress: props.onTimeSlotPress,
+    onTimeSlotWithDoctorPress: props.onTimeSlotWithDoctorPress,
+    onFullScreenToggle: props.onFullScreenToggle,
+    isFullScreen: props.isFullScreen,
+    classNames: props.classNames,
+    renderers: props.renderers,
+    showViewSwitcher: props.showViewSwitcher ?? true,
+    showDateNavigator: props.showDateNavigator ?? true,
+    showFullScreenButton: props.showFullScreenButton ?? false,
+    showCountSection: props.showCountSection,
+    selectedEventIds,
+    isEventSelected,
+    toggleEventSelection,
+    clearSelectedEvents,
+    deleteSelectedEvents,
+    targetDoctorId,
+    setTargetDoctorId
+  };
+
+  useEffect(() => {
+    if (isFullScreen) {
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = '';
+      };
+    }
+  }, [isFullScreen]);
+
+  useEffect(() => {
+    if (!isFullScreen) return;
+    const showTimer = setTimeout(() => setHideEscapeHint(false), 0);
+    const hideTimer = setTimeout(() => setHideEscapeHint(true), 3000);
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      setHideEscapeHint(true);
+    };
+  }, [isFullScreen]);
+
+  useEffect(() => {
+    if (!isFullScreen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onFullScreenToggle?.();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullScreen, onFullScreenToggle]);
+
+  useEffect(() => {
+    setSelectedEventIds((prev) => {
+      if (prev.size === 0) return prev;
+      const visibleIds = new Set(
+        filteredEventsWithOverrides.map((event) => event.id)
+      );
+      const next = new Set(Array.from(prev).filter((id) => visibleIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [filteredEventsWithOverrides]);
+
+  useEffect(() => {
+    if (pendingMoves.size === 0) return;
+    setPendingMoves((prev) => {
+      const next = new Map(prev);
+      let changed = false;
+      calendarState.events.forEach((event) => {
+        const override = next.get(event.id);
+        if (
+          override &&
+          override.startDate === event.startDate &&
+          override.endDate === event.endDate
+        ) {
+          next.delete(event.id);
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [calendarState.events, pendingMoves.size]);
+
+  useEffect(() => {
+    if (pendingResizes.size === 0) return;
+    setPendingResizes((prev) => {
+      const next = new Map(prev);
+      let changed = false;
+      calendarState.events.forEach((event) => {
+        const override = next.get(event.id);
+        if (override && override.endDate === event.endDate) {
+          next.delete(event.id);
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [calendarState.events, pendingResizes.size]);
+
+  useEffect(() => {
+    if (isMobile && calendarState.view === 'month') {
+      calendarState.setView('range');
+    }
+  }, [isMobile, calendarState.view, calendarState.setView]);
+
+  const { view, setRangeDays, goToToday } = calendarState;
+
+  const handleRootClick = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.ctrlKey) return;
+      clearSelectedEvents();
+    },
+    [clearSelectedEvents]
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        const tagName = target.tagName;
+        if (
+          tagName === 'INPUT' ||
+          tagName === 'TEXTAREA' ||
+          tagName === 'SELECT' ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+      }
+      if (event.key === 'f' || event.key === 'F') {
+        onFullScreenToggle?.();
+        return;
+      }
+      if (event.key === 't' || event.key === 'T') {
+        goToToday();
+        return;
+      }
+      if (view !== 'range') return;
+      if (event.key >= '1' && event.key <= '7') {
+        setRangeDays(Number(event.key) as RangeDays);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [view, setRangeDays, goToToday, onFullScreenToggle]);
+
+  return (
+    <DndContext
+      sensors={sensors}
+      autoScroll={{
+        layoutShiftCompensation: false,
+        acceleration: 5,
+        threshold: { x: 0.1, y: 0.2 },
+        canScroll(element) {
+          if (
+            element === document.documentElement ||
+            element === document.body
+          ) {
+            return false;
+          }
+          return true;
+        }
+      }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      <CalendarContext.Provider value={contextValue}>
+        <DragMoveMonitor
+          onPreviewDeltaChange={handlePreviewDeltaChange}
+          calculateSnappedMinutes={calculateSnappedMinutes}
+        />
+        <div
+          className={cn(
+            'flex h-full min-h-0 flex-col overflow-hidden',
+            props.isFullScreen && 'fixed inset-0 z-50 bg-background',
+            props.className,
+            props.classNames?.root
+          )}
+          onClick={handleRootClick}
+        >
+          <CalendarHeader />
+          <div
+            className={cn(
+              'flex-1 min-h-0 overflow-hidden',
+              props.classNames?.viewContainer
+            )}
+          >
+            {calendarState.view === 'month' && <CalendarMonthView />}
+            {calendarState.view === 'range' && <CalendarRangeView />}
+            {calendarState.view === 'doctor' && <CalendarDoctorView />}
+          </div>
+          {props.isFullScreen && (
+            <AnimatePresence>
+              {!hideEscapeHint && (
+                <motion.div
+                  initial={{ opacity: 1, y: 0 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  className="absolute bottom-6 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center gap-2 rounded-lg bg-foreground/90 px-4 py-2.5 text-sm text-background shadow-lg backdrop-blur-sm"
+                >
+                  <kbd className="rounded bg-background/20 px-1.5 py-0.5 font-mono text-xs">
+                    Esc
+                  </kbd>
+                  <span>{t('bigCalendar.fullScreen.escapeHint')}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+        </div>
+        <DragOverlay dropAnimation={null}>
+          {activeEvent && draggedHeight > 0 ? (
+            <div style={{ height: draggedHeight }}>
+              <MonthEventBadge
+                event={activeEvent}
+                previewDeltaMinutes={previewDeltaMinutes}
+              />
+            </div>
+          ) : null}
+        </DragOverlay>
+      </CalendarContext.Provider>
+    </DndContext>
+  );
+}
