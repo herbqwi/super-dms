@@ -10,7 +10,7 @@ COPY . .
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
-RUN bun run build
+RUN bunx vite build
 
 FROM oven/bun:1
 
