@@ -1,15 +1,17 @@
 import { PageLayout } from '@/components/common/page-layout';
-import { KpiCardsSection } from '@/components/pages/_app/dashboard/kpi-cards-section';
-import { UserGrowthSection } from '@/components/pages/_app/dashboard/user-growth-section';
-import { RecentUsersSection } from '@/components/pages/_app/dashboard/recent-users-section';
+import {
+  AllCustomersTableSection,
+  KpiCardsSection,
+  TotalVisitorsSection
+} from '@/components/pages/_app/dashboard';
 
 export function DashboardPage() {
   return (
     <PageLayout>
-      <div className="flex flex-col gap-6 p-6">
+      <div className="flex flex-col gap-y-2.5 md:gap-y-4 p-2.5 md:p-6 w-full">
         <KpiCardsSection />
-        <UserGrowthSection />
-        <RecentUsersSection />
+        <TotalVisitorsSection />
+        <AllCustomersTableSection />
       </div>
     </PageLayout>
   );

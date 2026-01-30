@@ -28,6 +28,7 @@ interface MobileSelectContextValue {
   onValueChange?: (value: string, label?: string) => void;
   title?: string;
   registerContent: (content: React.ReactNode) => void;
+  registerTitle: (title: string | undefined) => void;
   selectedLabel?: string;
   registerItem: (value: string, label: string) => void;
 }
@@ -164,8 +165,6 @@ function Select({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileContent, setMobileContent] = useState<React.ReactNode>(null);
   const [mobileTitle, setMobileTitle] = useState<string | undefined>();
-  void mobileTitle;
-  void setMobileTitle;
   const [selectedLabel, setSelectedLabel] = useState<string | undefined>();
   const itemLabelsRef = useRef<Map<string, string>>(new Map());
 
@@ -192,12 +191,17 @@ function Select({
     setMobileContent(content);
   }, []);
 
+  const registerTitle = useCallback((title: string | undefined) => {
+    setMobileTitle(title);
+  }, []);
+
   const registerItem = useCallback((itemValue: string, label: string) => {
+    const prevLabel = itemLabelsRef.current.get(itemValue);
     itemLabelsRef.current.set(itemValue, label);
-    if (itemValue === value && !selectedLabel) {
+    if (itemValue === value && prevLabel !== label) {
       setSelectedLabel(label);
     }
-  }, [value, selectedLabel]);
+  }, [value]);
 
   React.useEffect(() => {
     if (value && itemLabelsRef.current.has(value)) {
@@ -214,6 +218,7 @@ function Select({
           value,
           onValueChange: handleValueChange,
           registerContent,
+          registerTitle,
           selectedLabel,
           registerItem
         }}
@@ -222,7 +227,7 @@ function Select({
         <MobileSelectSheet
           open={mobileOpen}
           onClose={() => handleSetOpen(false)}
-          title={_mobileTitle}
+          title={mobileTitle}
         >
           {mobileContent}
         </MobileSelectSheet>
@@ -334,7 +339,7 @@ function SelectContent({
   children,
   position = 'popper',
   align = 'center',
-  title: _title,
+  title,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   title?: string;
@@ -353,11 +358,16 @@ function SelectContent({
   React.useEffect(() => {
     if (mobileContext) {
       mobileContext.registerContent(children);
+      mobileContext.registerTitle(title);
     }
-  }, [mobileContext, children]);
+  }, [mobileContext, children, title]);
 
   if (mobileContext) {
-    return null;
+    return (
+      <div className="hidden" aria-hidden="true">
+        {children}
+      </div>
+    );
   }
 
   return (
@@ -460,13 +470,20 @@ function SelectItem({
     onMouseEnterProp?.(e);
   };
 
+  const labelText = typeof children === 'string' ? children : undefined;
+
+  React.useLayoutEffect(() => {
+    if (mobileContext && labelText) {
+      mobileContext.registerItem(value, labelText);
+    }
+  }, [mobileContext, value, labelText]);
+
   if (mobileContext) {
     const isSelected = mobileContext.value === value;
-    const labelText = typeof children === 'string' ? children : undefined;
+    const { onMouseEnter: _onMouseEnter, ...mobileProps } = props;
     return (
-      <div
-        role="option"
-        aria-selected={isSelected}
+      <button
+        type="button"
         data-slot="select-item"
         className={cn(
           'relative w-full direction-rtl cursor-pointer flex items-center gap-3 rounded-lg px-3 py-3 text-base outline-hidden select-none transition-colors',
@@ -476,10 +493,11 @@ function SelectItem({
           className
         )}
         onClick={() => mobileContext.onValueChange?.(value, labelText)}
+        {...mobileProps}
       >
         <span className="flex-1 text-start">{children}</span>
         {isSelected && <CheckIcon className="size-5 shrink-0" weight="bold" />}
-      </div>
+      </button>
     );
   }
 

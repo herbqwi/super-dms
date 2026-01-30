@@ -1,31 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { DataTableTabsConfig } from '@/@types/common/data-table';
+import type {
+  ColumnDef,
+  ColumnFiltersState,
+  PaginationState,
+  SortingState
+} from '@tanstack/react-table';
 import {
   getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-
-import type { DataTableTabsConfig } from "@/@types/common/data-table";
-
-export interface DataTableHook<TData> {
-  table: ReturnType<typeof useReactTable<TData>>;
-  totalRows: number;
-  currentPage: number;
-  pageCount: number;
-  pageSize: number;
-  canGoPrevious: boolean;
-  canGoNext: boolean;
-  tabFilter: string;
-  searchQuery: string;
-  setSearchQuery: (value: string) => void;
-  handleTabChange: (value: string) => void;
-  goToPage: (page: number) => void;
-  goToNextPage: () => void;
-  goToPreviousPage: () => void;
-  setPageSize: (size: number) => void;
-}
+  useReactTable
+} from '@tanstack/react-table';
 
 interface UseDataTableOptions<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -34,122 +22,193 @@ interface UseDataTableOptions<TData, TValue> {
   pageSize?: number;
   initialTabFilter?: string;
   onVisibleRowsChange?: (rows: TData[]) => void;
+  autoResetPageIndex?: boolean;
   customFilterFn?: (item: TData, filterValue: string) => boolean;
+  /** Fields to search in for local search (used when no backend search) */
   searchFields?: (keyof TData)[];
+  /** Initial sorting state */
   initialSorting?: SortingState;
+  /** Callback when sorting changes - use for server-side sorting */
   onSortingChange?: (sorting: SortingState) => void;
 }
 
-export function useDataTable<TData, TValue>(
-  options: UseDataTableOptions<TData, TValue>,
-): DataTableHook<TData> {
-  const [tabFilter, setTabFilter] = useState(options.initialTabFilter ?? "all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [pageSize, setPageSize] = useState(options.pageSize ?? 10);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sorting, setSorting] = useState<SortingState>(
-    options.initialSorting ?? [],
-  );
+export type DataTableHook<TData> = ReturnType<typeof useDataTable<TData>>;
 
-  const filteredByTab = useMemo(() => {
-    if (!options.tabs) return options.data;
-    if (tabFilter === "all") return options.data;
-    const tab = options.tabs.tabs.find((entry) => entry.value === tabFilter);
-    if (!tab?.filter) return options.data;
-    return options.data.filter(tab.filter);
-  }, [options.data, options.tabs, tabFilter]);
+export function useDataTable<TData, TValue = unknown>(
+  options: UseDataTableOptions<TData, TValue>
+) {
+  const {
+    columns,
+    data,
+    tabs,
+    pageSize = 10,
+    initialTabFilter = 'all',
+    onVisibleRowsChange,
+    autoResetPageIndex = true,
+    customFilterFn,
+    searchFields,
+    initialSorting = [],
+    onSortingChange: onSortingChangeProp
+  } = options;
+
+  const [sorting, setSorting] = useState<SortingState>(initialSorting);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize
+  });
+  const [tabFilter, setTabFilter] = useState<string>(initialTabFilter);
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const filteredData = useMemo(() => {
-    if (!searchQuery) return filteredByTab;
-    const query = searchQuery.toLowerCase();
-    if (options.customFilterFn) {
-      return filteredByTab.filter((item) =>
-        options.customFilterFn?.(item, query),
+    let result = data;
+
+    // Apply tab filter
+    if (tabFilter !== 'all') {
+      if (customFilterFn) {
+        result = result.filter((row) => customFilterFn(row, tabFilter));
+      } else if (tabs) {
+        result = result.filter(
+          (row) => String(row[tabs.field as keyof TData]) === tabFilter
+        );
+      }
+    }
+
+    // Apply local search filter if searchFields are defined and there's a search query
+    if (searchQuery && searchFields && searchFields.length > 0) {
+      const lowerQuery = searchQuery.toLowerCase();
+      result = result.filter((row) =>
+        searchFields.some((field) => {
+          const value = row[field];
+          if (value == null) return false;
+          return String(value).toLowerCase().includes(lowerQuery);
+        })
       );
     }
-    if (!options.searchFields || options.searchFields.length === 0) {
-      return filteredByTab;
-    }
-    return filteredByTab.filter((item) =>
-      options.searchFields?.some((field) => {
-        const value = item[field];
-        if (value === null || value === undefined) return false;
-        return String(value).toLowerCase().includes(query);
-      }),
-    );
-  }, [
-    filteredByTab,
-    searchQuery,
-    options.customFilterFn,
-    options.searchFields,
-  ]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredData.length / pageSize));
-  const currentPageSafe = Math.min(currentPage, pageCount);
+    return result;
+  }, [data, tabs, tabFilter, customFilterFn, searchQuery, searchFields]);
 
-  const paginatedData = useMemo(() => {
-    const start = (currentPageSafe - 1) * pageSize;
-    return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPageSafe, pageSize]);
-
-  useEffect(() => {
-    options.onVisibleRowsChange?.(paginatedData);
-  }, [paginatedData, options]);
-
-  const handleSortingChange = (
-    updaterOrValue: SortingState | ((old: SortingState) => SortingState),
-  ) => {
-    const next =
-      typeof updaterOrValue === "function"
-        ? updaterOrValue(sorting)
-        : updaterOrValue;
-    setSorting(next);
-    options.onSortingChange?.(next);
-  };
+  const handleSortingChange = useCallback(
+    (updater: SortingState | ((old: SortingState) => SortingState)) => {
+      const newSorting =
+        typeof updater === 'function' ? updater(sorting) : updater;
+      setSorting(newSorting);
+      onSortingChangeProp?.(newSorting);
+    },
+    [sorting, onSortingChangeProp]
+  );
 
   const table = useReactTable({
-    data: paginatedData,
-    columns: options.columns,
+    data: filteredData,
+    columns,
     state: {
       sorting,
+      columnFilters,
+      pagination
     },
     onSortingChange: handleSortingChange,
+    onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: setPagination,
+    autoResetPageIndex,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel()
   });
 
-  const handleTabChange = (value: string) => {
-    setTabFilter(value);
-    setCurrentPage(1);
-  };
+  const totalRows = filteredData.length;
+  const pageCount = table.getPageCount();
+  const currentPage = pagination.pageIndex + 1;
+  const startEntry = totalRows > 0 ? pagination.pageIndex * pageSize + 1 : 0;
+  const endEntry = Math.min((pagination.pageIndex + 1) * pageSize, totalRows);
 
-  const goToPage = (page: number) => {
-    setCurrentPage(Math.max(1, Math.min(page, pageCount)));
-  };
+  const setSearchQuery_ = useCallback((value: string) => {
+    setSearchQuery(value);
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+  }, []);
+
+  const handleTabChange = useCallback(
+    (value: string) => {
+      setTabFilter(value);
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+    },
+    [setPagination, setTabFilter]
+  );
 
   const goToNextPage = () => {
-    setCurrentPage((prev) => Math.min(prev + 1, pageCount));
+    table.nextPage();
   };
 
   const goToPreviousPage = () => {
-    setCurrentPage((prev) => Math.max(prev - 1, 1));
+    table.previousPage();
   };
+
+  const goToPage = (page: number) => {
+    const pageIndex = Math.max(0, Math.min(page - 1, pageCount - 1));
+    setPagination((prev) => ({ ...prev, pageIndex }));
+  };
+
+  const setPageSize = (size: number) => {
+    setPagination({ pageIndex: 0, pageSize: size });
+  };
+
+  const canGoNext = table.getCanNextPage();
+  const canGoPrevious = table.getCanPreviousPage();
+
+  useEffect(() => {
+    if (autoResetPageIndex) {
+      return;
+    }
+
+    setPagination((prev) => {
+      const maxPageIndex = Math.max(
+        0,
+        Math.ceil(filteredData.length / prev.pageSize) - 1
+      );
+
+      if (prev.pageIndex > maxPageIndex) {
+        return { ...prev, pageIndex: maxPageIndex };
+      }
+
+      return prev;
+    });
+  }, [autoResetPageIndex, filteredData.length, setPagination]);
+
+  useEffect(() => {
+    if (!onVisibleRowsChange) {
+      return;
+    }
+    const visibleRows = table.getRowModel().rows.map((row) => row.original);
+    onVisibleRowsChange(visibleRows);
+  }, [
+    columnFilters,
+    filteredData,
+    onVisibleRowsChange,
+    pagination,
+    sorting,
+    tabFilter,
+    table
+  ]);
 
   return {
     table,
-    totalRows: filteredData.length,
-    currentPage: currentPageSafe,
-    pageCount,
-    pageSize,
-    canGoPrevious: currentPageSafe > 1,
-    canGoNext: currentPageSafe < pageCount,
     tabFilter,
-    searchQuery,
-    setSearchQuery,
     handleTabChange,
-    goToPage,
+    searchQuery,
+    setSearchQuery: setSearchQuery_,
+    totalRows,
+    pageCount,
+    currentPage,
+    pageSize: pagination.pageSize,
+    startEntry,
+    endEntry,
     goToNextPage,
     goToPreviousPage,
+    goToPage,
     setPageSize,
+    canGoNext,
+    canGoPrevious,
+    sorting
   };
 }

@@ -12,12 +12,30 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthVerifyOtpRouteImport } from './routes/_auth/verify-otp'
+import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email'
+import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
-import { Route as AppUsersRouteImport } from './routes/_app/users'
-import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
+import { Route as AuthSetNewPasswordRouteImport } from './routes/_auth/set-new-password'
+import { Route as AuthSelectClinicRouteImport } from './routes/_auth/select-clinic'
+import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as AuthCreateClinicRouteImport } from './routes/_auth/create-clinic'
+import { Route as AppTreasuryRouteImport } from './routes/_app/treasury'
+import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSalesRouteImport } from './routes/_app/sales'
+import { Route as AppReservationsRouteImport } from './routes/_app/reservations'
+import { Route as AppProfileRouteImport } from './routes/_app/profile'
+import { Route as AppPatientsRouteImport } from './routes/_app/patients'
+import { Route as AppDentistsRouteImport } from './routes/_app/dentists'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppClinicsRouteImport } from './routes/_app/clinics'
+import { Route as AppClinicRouteImport } from './routes/_app/clinic'
+import { Route as AppBranchesRouteImport } from './routes/_app/branches'
+import { Route as AppAppointmentsRouteImport } from './routes/_app/appointments'
+import { Route as AuthAcceptInvitationInvitationIdRouteImport } from './routes/_auth/accept-invitation.$invitationId'
+import { Route as AppPatientsPatientIdRouteImport } from './routes/_app/patients_.$patientId'
+import { Route as AppTreatmentPlanPatientIdTreatmentPlanIdRouteImport } from './routes/_app/treatment-plan.$patientId.$treatmentPlanId'
+import { Route as AppDemoTreatmentPlanLayoutsLayoutRouteImport } from './routes/_app/demo.treatment-plan-layouts.$layout'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -32,19 +50,54 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthVerifyOtpRoute = AuthVerifyOtpRouteImport.update({
+  id: '/verify-otp',
+  path: '/verify-otp',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => AuthRoute,
 } as any)
-const AppUsersRoute = AppUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+const AuthSetNewPasswordRoute = AuthSetNewPasswordRouteImport.update({
+  id: '/set-new-password',
+  path: '/set-new-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSelectClinicRoute = AuthSelectClinicRouteImport.update({
+  id: '/select-clinic',
+  path: '/select-clinic',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthCreateClinicRoute = AuthCreateClinicRouteImport.update({
+  id: '/create-clinic',
+  path: '/create-clinic',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AppTreasuryRoute = AppTreasuryRouteImport.update({
+  id: '/treasury',
+  path: '/treasury',
   getParentRoute: () => AppRoute,
 } as any)
-const AppTransactionsRoute = AppTransactionsRouteImport.update({
-  id: '/transactions',
-  path: '/transactions',
+const AppStaffRoute = AppStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -52,77 +105,243 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSalesRoute = AppSalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReservationsRoute = AppReservationsRouteImport.update({
+  id: '/reservations',
+  path: '/reservations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPatientsRoute = AppPatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDentistsRoute = AppDentistsRouteImport.update({
+  id: '/dentists',
+  path: '/dentists',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppClinicsRoute = AppClinicsRouteImport.update({
-  id: '/clinics',
-  path: '/clinics',
+const AppClinicRoute = AppClinicRouteImport.update({
+  id: '/clinic',
+  path: '/clinic',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBranchesRoute = AppBranchesRouteImport.update({
+  id: '/branches',
+  path: '/branches',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAppointmentsRoute = AppAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => AppRoute,
+} as any)
+const AuthAcceptInvitationInvitationIdRoute =
+  AuthAcceptInvitationInvitationIdRouteImport.update({
+    id: '/accept-invitation/$invitationId',
+    path: '/accept-invitation/$invitationId',
+    getParentRoute: () => AuthRoute,
+  } as any)
+const AppPatientsPatientIdRoute = AppPatientsPatientIdRouteImport.update({
+  id: '/patients_/$patientId',
+  path: '/patients/$patientId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTreatmentPlanPatientIdTreatmentPlanIdRoute =
+  AppTreatmentPlanPatientIdTreatmentPlanIdRouteImport.update({
+    id: '/treatment-plan/$patientId/$treatmentPlanId',
+    path: '/treatment-plan/$patientId/$treatmentPlanId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppDemoTreatmentPlanLayoutsLayoutRoute =
+  AppDemoTreatmentPlanLayoutsLayoutRouteImport.update({
+    id: '/demo/treatment-plan-layouts/$layout',
+    path: '/demo/treatment-plan-layouts/$layout',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/clinics': typeof AppClinicsRoute
+  '/appointments': typeof AppAppointmentsRoute
+  '/branches': typeof AppBranchesRoute
+  '/clinic': typeof AppClinicRoute
   '/dashboard': typeof AppDashboardRoute
+  '/dentists': typeof AppDentistsRoute
+  '/patients': typeof AppPatientsRoute
+  '/profile': typeof AppProfileRoute
+  '/reservations': typeof AppReservationsRoute
+  '/sales': typeof AppSalesRoute
   '/settings': typeof AppSettingsRoute
-  '/transactions': typeof AppTransactionsRoute
-  '/users': typeof AppUsersRoute
+  '/staff': typeof AppStaffRoute
+  '/treasury': typeof AppTreasuryRoute
+  '/create-clinic': typeof AuthCreateClinicRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/select-clinic': typeof AuthSelectClinicRoute
+  '/set-new-password': typeof AuthSetNewPasswordRoute
   '/sign-in': typeof AuthSignInRoute
+  '/sign-up': typeof AuthSignUpRoute
+  '/verify-email': typeof AuthVerifyEmailRoute
+  '/verify-otp': typeof AuthVerifyOtpRoute
+  '/patients/$patientId': typeof AppPatientsPatientIdRoute
+  '/accept-invitation/$invitationId': typeof AuthAcceptInvitationInvitationIdRoute
+  '/demo/treatment-plan-layouts/$layout': typeof AppDemoTreatmentPlanLayoutsLayoutRoute
+  '/treatment-plan/$patientId/$treatmentPlanId': typeof AppTreatmentPlanPatientIdTreatmentPlanIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/clinics': typeof AppClinicsRoute
+  '/appointments': typeof AppAppointmentsRoute
+  '/branches': typeof AppBranchesRoute
+  '/clinic': typeof AppClinicRoute
   '/dashboard': typeof AppDashboardRoute
+  '/dentists': typeof AppDentistsRoute
+  '/patients': typeof AppPatientsRoute
+  '/profile': typeof AppProfileRoute
+  '/reservations': typeof AppReservationsRoute
+  '/sales': typeof AppSalesRoute
   '/settings': typeof AppSettingsRoute
-  '/transactions': typeof AppTransactionsRoute
-  '/users': typeof AppUsersRoute
+  '/staff': typeof AppStaffRoute
+  '/treasury': typeof AppTreasuryRoute
+  '/create-clinic': typeof AuthCreateClinicRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/select-clinic': typeof AuthSelectClinicRoute
+  '/set-new-password': typeof AuthSetNewPasswordRoute
   '/sign-in': typeof AuthSignInRoute
+  '/sign-up': typeof AuthSignUpRoute
+  '/verify-email': typeof AuthVerifyEmailRoute
+  '/verify-otp': typeof AuthVerifyOtpRoute
+  '/patients/$patientId': typeof AppPatientsPatientIdRoute
+  '/accept-invitation/$invitationId': typeof AuthAcceptInvitationInvitationIdRoute
+  '/demo/treatment-plan-layouts/$layout': typeof AppDemoTreatmentPlanLayoutsLayoutRoute
+  '/treatment-plan/$patientId/$treatmentPlanId': typeof AppTreatmentPlanPatientIdTreatmentPlanIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
-  '/_app/clinics': typeof AppClinicsRoute
+  '/_app/appointments': typeof AppAppointmentsRoute
+  '/_app/branches': typeof AppBranchesRoute
+  '/_app/clinic': typeof AppClinicRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/dentists': typeof AppDentistsRoute
+  '/_app/patients': typeof AppPatientsRoute
+  '/_app/profile': typeof AppProfileRoute
+  '/_app/reservations': typeof AppReservationsRoute
+  '/_app/sales': typeof AppSalesRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/_app/transactions': typeof AppTransactionsRoute
-  '/_app/users': typeof AppUsersRoute
+  '/_app/staff': typeof AppStaffRoute
+  '/_app/treasury': typeof AppTreasuryRoute
+  '/_auth/create-clinic': typeof AuthCreateClinicRoute
+  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/_auth/select-clinic': typeof AuthSelectClinicRoute
+  '/_auth/set-new-password': typeof AuthSetNewPasswordRoute
   '/_auth/sign-in': typeof AuthSignInRoute
+  '/_auth/sign-up': typeof AuthSignUpRoute
+  '/_auth/verify-email': typeof AuthVerifyEmailRoute
+  '/_auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/_app/patients_/$patientId': typeof AppPatientsPatientIdRoute
+  '/_auth/accept-invitation/$invitationId': typeof AuthAcceptInvitationInvitationIdRoute
+  '/_app/demo/treatment-plan-layouts/$layout': typeof AppDemoTreatmentPlanLayoutsLayoutRoute
+  '/_app/treatment-plan/$patientId/$treatmentPlanId': typeof AppTreatmentPlanPatientIdTreatmentPlanIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/clinics'
+    | '/appointments'
+    | '/branches'
+    | '/clinic'
     | '/dashboard'
+    | '/dentists'
+    | '/patients'
+    | '/profile'
+    | '/reservations'
+    | '/sales'
     | '/settings'
-    | '/transactions'
-    | '/users'
+    | '/staff'
+    | '/treasury'
+    | '/create-clinic'
+    | '/forgot-password'
+    | '/select-clinic'
+    | '/set-new-password'
     | '/sign-in'
+    | '/sign-up'
+    | '/verify-email'
+    | '/verify-otp'
+    | '/patients/$patientId'
+    | '/accept-invitation/$invitationId'
+    | '/demo/treatment-plan-layouts/$layout'
+    | '/treatment-plan/$patientId/$treatmentPlanId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/clinics'
+    | '/appointments'
+    | '/branches'
+    | '/clinic'
     | '/dashboard'
+    | '/dentists'
+    | '/patients'
+    | '/profile'
+    | '/reservations'
+    | '/sales'
     | '/settings'
-    | '/transactions'
-    | '/users'
+    | '/staff'
+    | '/treasury'
+    | '/create-clinic'
+    | '/forgot-password'
+    | '/select-clinic'
+    | '/set-new-password'
     | '/sign-in'
+    | '/sign-up'
+    | '/verify-email'
+    | '/verify-otp'
+    | '/patients/$patientId'
+    | '/accept-invitation/$invitationId'
+    | '/demo/treatment-plan-layouts/$layout'
+    | '/treatment-plan/$patientId/$treatmentPlanId'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_auth'
-    | '/_app/clinics'
+    | '/_app/appointments'
+    | '/_app/branches'
+    | '/_app/clinic'
     | '/_app/dashboard'
+    | '/_app/dentists'
+    | '/_app/patients'
+    | '/_app/profile'
+    | '/_app/reservations'
+    | '/_app/sales'
     | '/_app/settings'
-    | '/_app/transactions'
-    | '/_app/users'
+    | '/_app/staff'
+    | '/_app/treasury'
+    | '/_auth/create-clinic'
+    | '/_auth/forgot-password'
+    | '/_auth/select-clinic'
+    | '/_auth/set-new-password'
     | '/_auth/sign-in'
+    | '/_auth/sign-up'
+    | '/_auth/verify-email'
+    | '/_auth/verify-otp'
+    | '/_app/patients_/$patientId'
+    | '/_auth/accept-invitation/$invitationId'
+    | '/_app/demo/treatment-plan-layouts/$layout'
+    | '/_app/treatment-plan/$patientId/$treatmentPlanId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -136,14 +355,14 @@ declare module '@tanstack/react-router' {
     '/_auth': {
       id: '/_auth'
       path: ''
-      fullPath: '/'
+      fullPath: ''
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
       id: '/_app'
       path: ''
-      fullPath: '/'
+      fullPath: ''
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -154,6 +373,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/verify-otp': {
+      id: '/_auth/verify-otp'
+      path: '/verify-otp'
+      fullPath: '/verify-otp'
+      preLoaderRoute: typeof AuthVerifyOtpRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/verify-email': {
+      id: '/_auth/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/sign-up': {
+      id: '/_auth/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof AuthSignUpRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/sign-in': {
       id: '/_auth/sign-in'
       path: '/sign-in'
@@ -161,18 +401,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_app/users': {
-      id: '/_app/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AppUsersRouteImport
+    '/_auth/set-new-password': {
+      id: '/_auth/set-new-password'
+      path: '/set-new-password'
+      fullPath: '/set-new-password'
+      preLoaderRoute: typeof AuthSetNewPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/select-clinic': {
+      id: '/_auth/select-clinic'
+      path: '/select-clinic'
+      fullPath: '/select-clinic'
+      preLoaderRoute: typeof AuthSelectClinicRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/forgot-password': {
+      id: '/_auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/create-clinic': {
+      id: '/_auth/create-clinic'
+      path: '/create-clinic'
+      fullPath: '/create-clinic'
+      preLoaderRoute: typeof AuthCreateClinicRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_app/treasury': {
+      id: '/_app/treasury'
+      path: '/treasury'
+      fullPath: '/treasury'
+      preLoaderRoute: typeof AppTreasuryRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/transactions': {
-      id: '/_app/transactions'
-      path: '/transactions'
-      fullPath: '/transactions'
-      preLoaderRoute: typeof AppTransactionsRouteImport
+    '/_app/staff': {
+      id: '/_app/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof AppStaffRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -182,6 +450,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/sales': {
+      id: '/_app/sales'
+      path: '/sales'
+      fullPath: '/sales'
+      preLoaderRoute: typeof AppSalesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reservations': {
+      id: '/_app/reservations'
+      path: '/reservations'
+      fullPath: '/reservations'
+      preLoaderRoute: typeof AppReservationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/patients': {
+      id: '/_app/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof AppPatientsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dentists': {
+      id: '/_app/dentists'
+      path: '/dentists'
+      fullPath: '/dentists'
+      preLoaderRoute: typeof AppDentistsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -189,40 +492,120 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/clinics': {
-      id: '/_app/clinics'
-      path: '/clinics'
-      fullPath: '/clinics'
-      preLoaderRoute: typeof AppClinicsRouteImport
+    '/_app/clinic': {
+      id: '/_app/clinic'
+      path: '/clinic'
+      fullPath: '/clinic'
+      preLoaderRoute: typeof AppClinicRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/branches': {
+      id: '/_app/branches'
+      path: '/branches'
+      fullPath: '/branches'
+      preLoaderRoute: typeof AppBranchesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/appointments': {
+      id: '/_app/appointments'
+      path: '/appointments'
+      fullPath: '/appointments'
+      preLoaderRoute: typeof AppAppointmentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_auth/accept-invitation/$invitationId': {
+      id: '/_auth/accept-invitation/$invitationId'
+      path: '/accept-invitation/$invitationId'
+      fullPath: '/accept-invitation/$invitationId'
+      preLoaderRoute: typeof AuthAcceptInvitationInvitationIdRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_app/patients_/$patientId': {
+      id: '/_app/patients_/$patientId'
+      path: '/patients/$patientId'
+      fullPath: '/patients/$patientId'
+      preLoaderRoute: typeof AppPatientsPatientIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/treatment-plan/$patientId/$treatmentPlanId': {
+      id: '/_app/treatment-plan/$patientId/$treatmentPlanId'
+      path: '/treatment-plan/$patientId/$treatmentPlanId'
+      fullPath: '/treatment-plan/$patientId/$treatmentPlanId'
+      preLoaderRoute: typeof AppTreatmentPlanPatientIdTreatmentPlanIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/demo/treatment-plan-layouts/$layout': {
+      id: '/_app/demo/treatment-plan-layouts/$layout'
+      path: '/demo/treatment-plan-layouts/$layout'
+      fullPath: '/demo/treatment-plan-layouts/$layout'
+      preLoaderRoute: typeof AppDemoTreatmentPlanLayoutsLayoutRouteImport
       parentRoute: typeof AppRoute
     }
   }
 }
 
 interface AppRouteChildren {
-  AppClinicsRoute: typeof AppClinicsRoute
+  AppAppointmentsRoute: typeof AppAppointmentsRoute
+  AppBranchesRoute: typeof AppBranchesRoute
+  AppClinicRoute: typeof AppClinicRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppDentistsRoute: typeof AppDentistsRoute
+  AppPatientsRoute: typeof AppPatientsRoute
+  AppProfileRoute: typeof AppProfileRoute
+  AppReservationsRoute: typeof AppReservationsRoute
+  AppSalesRoute: typeof AppSalesRoute
   AppSettingsRoute: typeof AppSettingsRoute
-  AppTransactionsRoute: typeof AppTransactionsRoute
-  AppUsersRoute: typeof AppUsersRoute
+  AppStaffRoute: typeof AppStaffRoute
+  AppTreasuryRoute: typeof AppTreasuryRoute
+  AppPatientsPatientIdRoute: typeof AppPatientsPatientIdRoute
+  AppDemoTreatmentPlanLayoutsLayoutRoute: typeof AppDemoTreatmentPlanLayoutsLayoutRoute
+  AppTreatmentPlanPatientIdTreatmentPlanIdRoute: typeof AppTreatmentPlanPatientIdTreatmentPlanIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppClinicsRoute: AppClinicsRoute,
+  AppAppointmentsRoute: AppAppointmentsRoute,
+  AppBranchesRoute: AppBranchesRoute,
+  AppClinicRoute: AppClinicRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppDentistsRoute: AppDentistsRoute,
+  AppPatientsRoute: AppPatientsRoute,
+  AppProfileRoute: AppProfileRoute,
+  AppReservationsRoute: AppReservationsRoute,
+  AppSalesRoute: AppSalesRoute,
   AppSettingsRoute: AppSettingsRoute,
-  AppTransactionsRoute: AppTransactionsRoute,
-  AppUsersRoute: AppUsersRoute,
+  AppStaffRoute: AppStaffRoute,
+  AppTreasuryRoute: AppTreasuryRoute,
+  AppPatientsPatientIdRoute: AppPatientsPatientIdRoute,
+  AppDemoTreatmentPlanLayoutsLayoutRoute:
+    AppDemoTreatmentPlanLayoutsLayoutRoute,
+  AppTreatmentPlanPatientIdTreatmentPlanIdRoute:
+    AppTreatmentPlanPatientIdTreatmentPlanIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AuthRouteChildren {
+  AuthCreateClinicRoute: typeof AuthCreateClinicRoute
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
+  AuthSelectClinicRoute: typeof AuthSelectClinicRoute
+  AuthSetNewPasswordRoute: typeof AuthSetNewPasswordRoute
   AuthSignInRoute: typeof AuthSignInRoute
+  AuthSignUpRoute: typeof AuthSignUpRoute
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
+  AuthVerifyOtpRoute: typeof AuthVerifyOtpRoute
+  AuthAcceptInvitationInvitationIdRoute: typeof AuthAcceptInvitationInvitationIdRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthCreateClinicRoute: AuthCreateClinicRoute,
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
+  AuthSelectClinicRoute: AuthSelectClinicRoute,
+  AuthSetNewPasswordRoute: AuthSetNewPasswordRoute,
   AuthSignInRoute: AuthSignInRoute,
+  AuthSignUpRoute: AuthSignUpRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
+  AuthVerifyOtpRoute: AuthVerifyOtpRoute,
+  AuthAcceptInvitationInvitationIdRoute: AuthAcceptInvitationInvitationIdRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

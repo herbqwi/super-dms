@@ -106,7 +106,7 @@ export function DataTablePage<
           tabMaxWidth={props.tabs.tabMaxWidth}
         />
       )}
-      <div className="mt-2 md:mt-4 shrink-0 max-md:mb-1">
+      <div className="mt-2 md:mt-4 max-md:mb-1 shrink-0">
         <DataTableActionBar
           dataTable={dataTable}
           action={props.action}

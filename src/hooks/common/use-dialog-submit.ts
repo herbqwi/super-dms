@@ -1,37 +1,55 @@
-import { useCallback, useEffect } from "react";
+import { useEffect, useId, useRef } from 'react';
 
-import { useDialogsStore } from "@/stores/dialogs";
+import {
+  type DialogSubmitHandler,
+  useDialogsStore
+} from '@/stores/dialogs';
 
-interface UseDialogSubmitOptions {
+type UseDialogSubmitOptions = {
   open: boolean;
   onSubmit?: () => void;
   isDisabled?: () => boolean;
-}
+  priority?: number;
+};
+
+let globalPriorityCounter = 0;
 
 export function useDialogSubmit(options: UseDialogSubmitOptions) {
-  const registerSubmitHandler = useDialogsStore(
-    (state) => state.registerSubmitHandler,
-  );
-  const unregisterSubmitHandler = useDialogsStore(
-    (state) => state.unregisterSubmitHandler,
-  );
-
-  const handleSubmit = useCallback(() => {
-    if (options.isDisabled?.()) {
-      return;
-    }
-    options.onSubmit?.();
-  }, [options]);
+  const id = useId();
+  const priorityRef = useRef<number | null>(null);
+  const registerSubmit = useDialogsStore((state) => state.registerSubmit);
+  const unregisterSubmit = useDialogsStore((state) => state.unregisterSubmit);
 
   useEffect(() => {
-    if (!options.open || !options.onSubmit) return;
-    registerSubmitHandler(handleSubmit);
-    return () => unregisterSubmitHandler(handleSubmit);
+    if (!options.open || !options.onSubmit) {
+      unregisterSubmit(id);
+      priorityRef.current = null;
+      return;
+    }
+
+    if (priorityRef.current === null) {
+      priorityRef.current = options.priority ?? ++globalPriorityCounter;
+    }
+
+    const handler: DialogSubmitHandler = {
+      id,
+      priority: priorityRef.current,
+      onSubmit: options.onSubmit,
+      isDisabled: options.isDisabled
+    };
+
+    registerSubmit(handler);
+
+    return () => {
+      unregisterSubmit(id);
+    };
   }, [
+    id,
     options.open,
     options.onSubmit,
-    registerSubmitHandler,
-    unregisterSubmitHandler,
-    handleSubmit,
+    options.isDisabled,
+    options.priority,
+    registerSubmit,
+    unregisterSubmit
   ]);
 }

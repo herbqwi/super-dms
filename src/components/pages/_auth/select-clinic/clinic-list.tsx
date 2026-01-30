@@ -1,0 +1,216 @@
+import {
+  Buildings,
+  CheckIcon,
+  StethoscopeIcon,
+  XIcon
+} from '@phosphor-icons/react';
+import { useTranslation } from 'react-i18next';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle
+} from '@/components/ui/empty';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip';
+import type { SelectClinicHook } from '@/hooks/pages/_auth/select-clinic';
+import { cn } from '@/utils/common';
+
+interface ClinicListProps {
+  selectClinic: SelectClinicHook;
+}
+
+interface ClinicCardProps {
+  id: string;
+  name: string;
+  ownerName: string | null;
+  isSelected: boolean;
+  hasAccess: boolean;
+  onSelect: (id: string) => void;
+}
+
+interface InvitationCardProps {
+  invitation: {
+    id: string;
+    organizationName: string;
+    role: string;
+  };
+  onAccept: (id: string) => void;
+  onReject: (id: string) => void;
+  isAccepting: boolean;
+  isRejecting: boolean;
+}
+
+function ClinicCard(props: ClinicCardProps) {
+  const { t } = useTranslation();
+  const isDisabled = false;
+  return (
+    <button
+      type="button"
+      onClick={() => !isDisabled && props.onSelect(props.id)}
+      disabled={isDisabled}
+      className={cn(
+        'flex items-center outline-none justify-between bg-background-surface/50 rounded-2xl px-5 border py-4 transition-colors duration-150 text-start w-full',
+        isDisabled
+          ? 'cursor-not-allowed opacity-60'
+          : props.isSelected
+            ? 'border-border-dark cursor-default bg-base'
+            : 'cursor-pointer hover:bg-background-surface active:bg-background-surface/70 focus-within:bg-background-elevated/80 focus-visible:border-border-dark'
+      )}
+    >
+      <div className="flex items-center gap-x-3">
+        <div className="flex size-11 rounded-full bg-background-elevated full-center">
+          <StethoscopeIcon
+            className="size-6 text-text-secondary"
+            weight="regular"
+          />
+        </div>
+        <div className="flex flex-col gap-y-1">
+          <div className="flex items-center gap-x-2">
+            <p className="text-text-primary text-sm font-medium">
+              {props.name}
+            </p>
+          </div>
+          <p className="text-text-secondary text-xs">
+            {props.ownerName
+              ? t('switchClinic.clinicOwner', { name: props.ownerName })
+              : t('switchClinic.noOwner')}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-x-2">
+        {props.isSelected && props.hasAccess && (
+          <CheckIcon weight="regular" className="size-5" />
+        )}
+      </div>
+    </button>
+  );
+}
+
+function InvitationCard(props: InvitationCardProps) {
+  const { t } = useTranslation();
+  const { invitation } = props;
+  const isDisabled = props.isAccepting || props.isRejecting;
+
+  return (
+    <div className="flex items-center justify-between bg-background-surface/50 rounded-2xl px-5 border py-4 w-full">
+      <div className="flex items-center gap-x-3">
+        <div className="flex size-11 rounded-full bg-purple-bg full-center">
+          <StethoscopeIcon className="size-6 text-purple" weight="regular" />
+        </div>
+        <div className="flex flex-col gap-y-1">
+          <div className="flex items-center gap-x-2">
+            <p className="text-text-primary text-sm font-medium">
+              {invitation.organizationName}
+            </p>
+            <Badge variant="purple">{t('selectClinic.pendingTag')}</Badge>
+          </div>
+          <p className="text-text-secondary text-xs capitalize">
+            {t('selectClinic.invitations.roleLabel', { role: invitation.role })}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-x-1">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="equal"
+                onClick={() => props.onReject(invitation.id)}
+                disabled={isDisabled}
+                loading={props.isRejecting}
+                className="size-9 text-text-secondary hover:text-destructive"
+              />
+            }
+          >
+            <XIcon className="size-5" weight="bold" />
+          </TooltipTrigger>
+          <TooltipContent>
+            {t('selectClinic.invitations.decline')}
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="equal"
+                onClick={() => props.onAccept(invitation.id)}
+                disabled={isDisabled}
+                loading={props.isAccepting}
+                className="size-9 text-text-secondary hover:text-primary"
+              />
+            }
+          >
+            <CheckIcon className="size-5" weight="bold" />
+          </TooltipTrigger>
+          <TooltipContent>
+            {t('selectClinic.invitations.accept')}
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    </div>
+  );
+}
+
+export function ClinicList(props: ClinicListProps) {
+  const { t } = useTranslation();
+  const { selectClinic } = props;
+
+  if (selectClinic.isLoadingInvitations) {
+    return null;
+  }
+
+  const hasInvitations = selectClinic.pendingInvitations.length > 0;
+  const hasClinics = selectClinic.clinics.length > 0;
+  const isEmpty = !hasInvitations && !hasClinics;
+
+  if (isEmpty) {
+    return (
+      <Empty className="border-0 p-0 py-8">
+        <EmptyHeader>
+          <EmptyMedia variant="icon" className="mx-auto">
+            <Buildings className="size-5" />
+          </EmptyMedia>
+          <EmptyTitle>{t('createClinic.profileCard.noClinics')}</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+
+  return (
+    <ScrollArea className="max-h-[300px]">
+      <div className="flex flex-col gap-y-3">
+        {selectClinic.pendingInvitations.map((invitation) => (
+          <InvitationCard
+            key={`invitation-${invitation.id}`}
+            invitation={invitation}
+            onAccept={selectClinic.handleAcceptInvitation}
+            onReject={selectClinic.handleRejectInvitation}
+            isAccepting={selectClinic.acceptingId === invitation.id}
+            isRejecting={selectClinic.rejectingId === invitation.id}
+          />
+        ))}
+        {selectClinic.clinics.map((clinic) => (
+          <ClinicCard
+            key={clinic.id}
+            id={clinic.id!}
+            name={clinic.name}
+            ownerName={clinic.ownerName}
+            hasAccess={clinic.hasAccess}
+            isSelected={selectClinic.selectedClinicId === clinic.id}
+            onSelect={selectClinic.handleSelect}
+          />
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}

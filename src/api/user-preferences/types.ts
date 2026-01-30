@@ -1,5 +1,6 @@
-import type { Locale } from "@/integrations/i18n/config";
-import type { FontSize, ThemeMode } from "@/stores/user-preferences";
+import type { Locale } from '@/integrations/i18n/config';
+
+import type { FontSize, ThemeMode } from '@/stores/user-preferences';
 
 export interface UserPreferencesResponse {
   id: string;
@@ -8,6 +9,7 @@ export interface UserPreferencesResponse {
   fontSize: FontSize;
   primaryColor: string;
   theme: ThemeMode;
+  starredColors: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -17,4 +19,5 @@ export interface UpdateUserPreferencesRequest {
   fontSize?: FontSize;
   primaryColor?: string;
   theme?: ThemeMode;
+  starredColors?: string[];
 }

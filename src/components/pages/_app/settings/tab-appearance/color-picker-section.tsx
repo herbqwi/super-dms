@@ -34,9 +34,10 @@ const isPresetColor = (color: string) =>
 const EMPTY_STARRED_COLORS: string[] = [];
 
 export function ColorPickerSection(props: ColorPickerSectionProps) {
+  const { value, onChange } = props;
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [localColor, setLocalColor] = useState(props.value);
+  const [localColor, setLocalColor] = useState(value);
   const [editingStarredColor, setEditingStarredColor] = useState<string | null>(
     null
   );
@@ -63,15 +64,15 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
   );
 
   useEffect(() => {
-    setLocalColor(props.value);
-  }, [props.value]);
+    setLocalColor(value);
+  }, [value]);
 
   const handleColorChange = useCallback(
     (color: string) => {
       setLocalColor(color);
-      props.onChange(color);
+      onChange(color);
     },
-    [props.onChange]
+    [onChange]
   );
 
   const handleOpenChange = useCallback(
@@ -96,34 +97,34 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
   const handlePresetClick = useCallback(
     (color: string) => {
       setLocalColor(color);
-      props.onChange(color);
+      onChange(color);
     },
-    [props.onChange]
+    [onChange]
   );
 
   const handleStarredColorClick = useCallback(
     (color: string) => {
       setLocalColor(color);
-      props.onChange(color);
+      onChange(color);
       setEditingStarredColor(color);
       setIsOpen(true);
     },
-    [props.onChange]
+    [onChange]
   );
 
   const handleTempColorClick = useCallback(
     (color: string) => {
       setLocalColor(color);
-      props.onChange(color);
+      onChange(color);
       setEditingStarredColor(null);
       setIsOpen(true);
     },
-    [props.onChange]
+    [onChange]
   );
 
   const handleAddNewClick = useCallback(() => {
     setEditingStarredColor(null);
-    const initialColor = props.value;
+    const initialColor = value;
     const isExistingColor =
       isPresetColor(initialColor) ||
       isStarredColor(initialColor, starredColors) ||
@@ -132,9 +133,9 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
       setTempCustomColors((prev) => [...prev, initialColor]);
     }
     setLocalColor(initialColor);
-    props.onChange(initialColor);
+    onChange(initialColor);
     setIsOpen(true);
-  }, [props.value, starredColors, isTempColor, props.onChange]);
+  }, [value, starredColors, isTempColor, onChange]);
 
   const handleStarClick = useCallback(() => {
     if (editingStarredColor) {
@@ -151,25 +152,26 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
   const handleRemoveStarred = useCallback(
     (color: string, e: React.MouseEvent) => {
       e.stopPropagation();
-      if (color.toLowerCase() === props.value.toLowerCase()) {
-        props.onChange(COLOR_OPTIONS[0].value);
+      // If removing the currently selected color, reset to first preset
+      if (color.toLowerCase() === value.toLowerCase()) {
+        onChange(COLOR_OPTIONS[0].value);
       }
       toggleStarredColor(color);
     },
-    [toggleStarredColor, props.value, props.onChange]
+    [toggleStarredColor, value, onChange]
   );
 
   const handleRemoveTempColor = useCallback(
     (color: string, e: React.MouseEvent) => {
       e.stopPropagation();
-      if (color.toLowerCase() === props.value.toLowerCase()) {
-        props.onChange(COLOR_OPTIONS[0].value);
+      if (color.toLowerCase() === value.toLowerCase()) {
+        onChange(COLOR_OPTIONS[0].value);
       }
       setTempCustomColors((prev) =>
         prev.filter((c) => c.toLowerCase() !== color.toLowerCase())
       );
     },
-    [props.onChange, props.value]
+    [onChange, value]
   );
 
   return (
@@ -180,7 +182,7 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
       <div className="flex items-center gap-x-2">
         {COLOR_OPTIONS.map((color) => {
           const isSelected =
-            props.value.toLowerCase() === color.value.toLowerCase();
+            value.toLowerCase() === color.value.toLowerCase();
           return (
             <button
               key={color.value}
@@ -204,7 +206,7 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
           );
         })}
         {starredColors.map((color) => {
-          const isSelected = props.value.toLowerCase() === color.toLowerCase();
+          const isSelected = value.toLowerCase() === color.toLowerCase();
           return (
             <div key={color} className="relative group">
               <button
@@ -239,7 +241,7 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
           );
         })}
         {tempCustomColors.map((color) => {
-          const isSelected = props.value.toLowerCase() === color.toLowerCase();
+          const isSelected = value.toLowerCase() === color.toLowerCase();
           return (
             <div key={color} className="relative group">
               <button
@@ -329,7 +331,7 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
                   color={localColor}
                   onChange={handleColorChange}
                   prefixed
-                  className="flex-1 h-10 px-3 font-mono text-sm uppercase bg-background-base border border-border-default rounded-lg transition-colors focus:outline-none focus:border-primary text-text-primary"
+                  className="flex-1 h-10 px-3 font-mono text-sm uppercase w-full bg-background-base border border-border-default rounded-lg transition-colors focus:outline-none focus:border-primary text-text-primary"
                 />
               </div>
             </div>
@@ -339,3 +341,4 @@ export function ColorPickerSection(props: ColorPickerSectionProps) {
     </AppearanceSection>
   );
 }
+

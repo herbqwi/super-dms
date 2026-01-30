@@ -1,21 +1,21 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from 'react';
 
 import {
   type UpdateUserPreferencesRequest,
   getUserPreferencesFn,
   updateUserPreferencesFn,
-  userPreferencesKeys,
-} from "@/api/user-preferences";
-import { authClient } from "@/lib/auth-client";
-import { useQueryClient } from "@tanstack/react-query";
+  userPreferencesKeys
+} from '@/api/user-preferences';
+import { authClient } from '@/lib/auth-client';
+import { useQueryClient } from '@tanstack/react-query';
 
-import { useUserPreferencesStore } from "@/stores/user-preferences";
+import { useUserPreferencesStore } from '@/stores/user-preferences';
 import {
   applyFontSize,
   applyLanguageDirection,
   applyPrimaryColor,
-  applyThemeMode,
-} from "@/utils/common/apply-preferences";
+  applyThemeMode
+} from '@/utils/common/apply-preferences';
 
 export function usePreferencesSync() {
   const queryClient = useQueryClient();
@@ -55,6 +55,7 @@ export function usePreferencesSync() {
           fontSize: serverPrefs.fontSize,
           theme: serverPrefs.theme,
           language: serverPrefs.language,
+          starredColors: serverPrefs.starredColors
         });
 
         applyThemeMode(serverPrefs.theme);
@@ -63,7 +64,7 @@ export function usePreferencesSync() {
         applyFontSize(serverPrefs.fontSize);
       }
     } catch (error) {
-      console.error("Failed to sync preferences:", error);
+      console.error('Failed to sync preferences:', error);
     }
   }, [queryClient]);
 

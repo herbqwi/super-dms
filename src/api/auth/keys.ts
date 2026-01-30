@@ -1,4 +1,5 @@
 export const authKeys = {
   all: ['auth'] as const,
-  session: () => [...authKeys.all, 'session'] as const
+  session: ['auth', 'session'] as const,
+  getSession: ['auth', 'session'] as const
 };

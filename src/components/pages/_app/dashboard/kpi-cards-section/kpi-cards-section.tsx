@@ -1,66 +1,21 @@
-import { useTranslation } from 'react-i18next';
-import { Users, Buildings, UserCircle, TrendUp, TrendDown } from '@phosphor-icons/react';
-
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAdminStats } from '@/api/admin';
-import { cn } from '@/lib/utils';
+import { KpiCard } from './kpi-card/kpi-card';
+import { useKpiCardsSection } from '@/hooks/pages/_app/dashboard/kpi-cards-section';
 
 export function KpiCardsSection() {
-  const { t } = useTranslation();
-  const { data: stats } = useAdminStats();
-
-  const cards = [
-    {
-      title: t('dashboard.totalUsers'),
-      value: stats.totalUsers.count,
-      change: stats.totalUsers.changePercent,
-      icon: Users
-    },
-    {
-      title: t('dashboard.totalClinics'),
-      value: stats.totalOrganizations.count,
-      change: stats.totalOrganizations.changePercent,
-      icon: Buildings
-    },
-    {
-      title: t('dashboard.totalPatients'),
-      value: stats.totalPatients.count,
-      change: stats.totalPatients.changePercent,
-      icon: UserCircle
-    }
-  ];
+  const kpiCardsSection = useKpiCardsSection();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        const isPositive = card.change >= 0;
-        const TrendIcon = isPositive ? TrendUp : TrendDown;
-        return (
-          <Card key={card.title}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-text-secondary">
-                {card.title}
-              </CardTitle>
-              <Icon size={20} className="text-text-tertiary" />
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl font-bold">{card.value.toLocaleString()}</span>
-                <span
-                  className={cn(
-                    'flex items-center gap-1 text-xs font-medium',
-                    isPositive ? 'text-success' : 'text-error'
-                  )}
-                >
-                  <TrendIcon size={14} />
-                  {Math.abs(card.change)}%
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        );
-      })}
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 md:gap-4">
+      {kpiCardsSection.kpiCards.map((card) => (
+        <KpiCard
+          key={card.titleKey}
+          title={kpiCardsSection.t(card.titleKey as never)}
+          description={kpiCardsSection.t(card.descriptionKey as never)}
+          value={card.value}
+          icon={card.icon}
+          change={card.change}
+        />
+      ))}
     </div>
   );
 }

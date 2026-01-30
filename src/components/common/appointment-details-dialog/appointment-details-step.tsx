@@ -13,10 +13,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import {
-  StepsDialogStep,
-  useStepsDialog
-} from '@/components/common/steps-dialog';
+import { StepsDialogStep, useStepsDialog } from '@/components/common/steps-dialog';
 import { UserAvatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -118,7 +115,7 @@ function AttachmentsNavButton(props: AttachmentsNavButtonProps) {
   return (
     <button
       type="button"
-      className="w-full px-6 py-4 flex items-center justify-between cursor-pointer hover:bg-background-surface/50 transition-colors"
+      className="w-full px-6 py-4 flex items-center justify-between cursor-pointer transition-colors"
       onClick={props.onOpen ?? goNext}
     >
       <div className="flex items-center gap-3">

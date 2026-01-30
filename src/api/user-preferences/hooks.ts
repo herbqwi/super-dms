@@ -3,15 +3,15 @@ import {
   type UseQueryOptions,
   useMutation,
   useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+  useQueryClient
+} from '@tanstack/react-query';
 
-import { userPreferencesKeys } from "./keys";
-import { getUserPreferencesFn, updateUserPreferencesFn } from "./requests";
+import { userPreferencesKeys } from './keys';
+import { getUserPreferencesFn, updateUserPreferencesFn } from './requests';
 import type {
   UpdateUserPreferencesRequest,
-  UserPreferencesResponse,
-} from "./types";
+  UserPreferencesResponse
+} from './types';
 
 const STALE_TIME = 1000 * 60 * 5;
 
@@ -19,14 +19,14 @@ export const userPreferences = {
   useGetUserPreferences: (
     options?: Omit<
       UseQueryOptions<UserPreferencesResponse, Error>,
-      "queryKey" | "queryFn"
-    >,
+      'queryKey' | 'queryFn'
+    >
   ) => {
     return useQuery({
       queryKey: userPreferencesKeys.detail(),
       queryFn: getUserPreferencesFn,
       staleTime: STALE_TIME,
-      ...options,
+      ...options
     });
   },
 
@@ -35,7 +35,7 @@ export const userPreferences = {
       UserPreferencesResponse,
       Error,
       UpdateUserPreferencesRequest
-    >,
+    >
   ) => {
     const queryClient = useQueryClient();
 
@@ -43,13 +43,13 @@ export const userPreferences = {
       mutationKey: userPreferencesKeys.update,
       mutationFn: updateUserPreferencesFn,
       ...options,
-      onSuccess: (data, variables, context, mutationContext) => {
+      onSuccess: (data, variables, context) => {
         queryClient.setQueryData(userPreferencesKeys.detail(), data);
-        options?.onSuccess?.(data, variables, context, mutationContext);
+        options?.onSuccess?.(data, variables, context);
       },
-      onError: (error, variables, context, mutationContext) => {
-        options?.onError?.(error, variables, context, mutationContext);
-      },
+      onError: (error, variables, context) => {
+        options?.onError?.(error, variables, context);
+      }
     });
-  },
+  }
 };

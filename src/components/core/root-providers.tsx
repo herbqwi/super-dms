@@ -1,54 +1,50 @@
-import { useEffect, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
+import { I18nProvider } from '@/integrations/i18n';
+import {
+  Provider as TanstackQueryProvider,
+  getContext as getTanstackQueryContext
+} from '@/integrations/tanstack-query/root-provider';
 import { ThemeProvider } from 'next-themes';
 
-import { Toaster } from '@/components/ui/sonner';
-import { usePreferencesSync } from '@/hooks/core/use-preferences-sync';
-import { Provider, getQueryClient } from '@/integrations/tanstack-query';
-import { useUserPreferencesStore } from '@/stores/user-preferences';
-import {
-  applyFontSize,
-  applyLanguageDirection,
-  applyPrimaryColor,
-  applyThemeMode
-} from '@/utils/common/apply-preferences';
+import { SessionWatcher } from './session-watcher';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { GlobalInitializer } from '@/stores/global';
+
+export const getContext = getTanstackQueryContext;
 
 interface RootProvidersProps {
   children: ReactNode;
 }
 
-function AppearanceSync() {
-  const appearance = useUserPreferencesStore((state) => state.appearance);
-
-  useEffect(() => {
-    applyPrimaryColor(appearance.primaryColor);
-    applyFontSize(appearance.fontSize);
-    applyThemeMode(appearance.theme);
-    applyLanguageDirection(appearance.language);
-  }, [appearance.primaryColor, appearance.fontSize, appearance.theme, appearance.language]);
-
-  return null;
-}
-
-function PreferencesSync() {
-  usePreferencesSync();
-  return null;
-}
+const { queryClient } = getContext();
 
 export function RootProviders(props: RootProvidersProps) {
+  const [themeStorageKey] = useState(() => {
+    if (typeof window !== 'undefined' && window.crypto?.randomUUID) {
+      return `dms-theme-${window.crypto.randomUUID()}`;
+    }
+
+    return `dms-theme-${Math.random().toString(36).slice(2)}`;
+  });
+
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      enableSystem
-      storageKey="super-admin:theme"
-    >
-      <Provider queryClient={getQueryClient()}>
-        <AppearanceSync />
-        <PreferencesSync />
-        {props.children}
-        <Toaster position="top-center" richColors closeButton />
-      </Provider>
-    </ThemeProvider>
+    <TooltipProvider delay={0}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="light"
+        enableSystem
+        storageKey={themeStorageKey}
+        disableTransitionOnChange
+      >
+        <I18nProvider>
+          <TanstackQueryProvider queryClient={queryClient}>
+            <GlobalInitializer />
+            <SessionWatcher />
+            {props.children}
+          </TanstackQueryProvider>
+        </I18nProvider>
+      </ThemeProvider>
+    </TooltipProvider>
   );
 }

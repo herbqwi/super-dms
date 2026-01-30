@@ -54,19 +54,17 @@ export function LimitedActionButton(props: LimitedActionButtonProps) {
     return (
       <TooltipProvider>
         <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="primary"
-                size="equal"
-                className="size-9"
-                onClick={props.action.onClick}
-                loading={props.action.loading}
-                aria-label={props.action.label}
-              />
-            }
-          >
-            {Icon && <Icon weight="regular" className="size-4.5" />}
+          <TooltipTrigger>
+            <Button
+              variant="primary"
+              size="equal"
+              className="size-9"
+              onClick={props.action.onClick}
+              loading={props.action.loading}
+              aria-label={props.action.label}
+            >
+              {Icon && <Icon weight="regular" className="size-4.5" />}
+            </Button>
           </TooltipTrigger>
           <TooltipContent>{props.action.label}</TooltipContent>
         </Tooltip>
@@ -74,15 +72,15 @@ export function LimitedActionButton(props: LimitedActionButtonProps) {
     );
   }
 
-  const ActionIcon = props.action.icon;
   return (
     <Button
       variant="primary"
       size="lgp"
       onClick={props.action.onClick}
+      prefixIcon={props.action.icon}
+      prefixIconProps={{ weight: 'regular', className: 'size-5' }}
       loading={props.action.loading}
     >
-      {ActionIcon && <ActionIcon weight="regular" className="size-5" />}
       {props.action.label}
     </Button>
   );

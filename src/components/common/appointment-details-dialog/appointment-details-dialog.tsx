@@ -87,7 +87,7 @@ function AppointmentDetailsStepContainer() {
 function AttachmentsStep() {
   const { t } = useTranslation();
   const { goPrevious } = useStepsDialog();
-  const appointment = useDialogsStore((s) => s.getData<{ patientId?: string | null }>('appointmentDetails'));
+  const appointment = useDialogsStore((s) => s.getData('appointmentDetails'));
   const patientId = appointment?.patientId;
 
   const attachmentsQuery = api.patientAttachments.useGetPatientAttachments(

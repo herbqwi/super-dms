@@ -256,8 +256,8 @@ function DialogContent({
               <motion.div
                 data-slot="dialog-content"
                 className={cn(
-                  'bg-background fixed grid w-full gap-4 md:gap-6 border shadow-lg',
-                  'inset-x-0 bottom-0 top-auto rounded-t-2xl max-h-[90dvh] overflow-y-auto',
+                  'bg-background fixed grid w-full gap-3.5 md:gap-6 border shadow-lg',
+                  'inset-x-0 bottom-0 top-auto rounded-t-2xl max-h-[95dvh] overflow-y-auto',
                   'md:inset-auto md:top-[50%] md:left-[50%] md:rounded-3xl md:max-h-[85dvh]',
                   className
                 )}
@@ -385,9 +385,9 @@ function DialogCancelButton(
       className={cn(
         'flex full-center gap-x-2 group rounded-lg outline-none focus-visible:ring-0.4 cursor-pointer transition-all border duration-100 py-2 px-4 text-sm h-9',
         variant === 'outline' &&
-          'bg-background-base border-border-default active:bg-background-elevated hover:bg-background-surface',
+        'bg-background-base border-border-default active:bg-background-elevated hover:bg-background-surface',
         variant === 'ghost' &&
-          'border-transparent hover:text-secondary-foreground hover:bg-secondary active:bg-secondary-active focus-visible:bg-secondary',
+        'border-transparent hover:text-secondary-foreground hover:bg-secondary active:bg-secondary-active focus-visible:bg-secondary',
         className
       )}
       {...buttonProps}

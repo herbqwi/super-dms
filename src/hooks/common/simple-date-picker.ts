@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as React from 'react';
 
 interface UseSimpleDatePickerProps {
   value: Date | null;
@@ -26,7 +26,7 @@ export function useSimpleDatePicker(props: UseSimpleDatePickerProps) {
       props.onChange(date);
       setIsOpen(false);
     },
-    [props.onChange],
+    [props.onChange]
   );
 
   const handleClear = React.useCallback(
@@ -34,7 +34,7 @@ export function useSimpleDatePicker(props: UseSimpleDatePickerProps) {
       e.stopPropagation();
       props.onChange(null);
     },
-    [props.onChange],
+    [props.onChange]
   );
 
   const openPicker = React.useCallback(() => {
@@ -48,6 +48,6 @@ export function useSimpleDatePicker(props: UseSimpleDatePickerProps) {
     setMonth,
     handleDayClick,
     handleClear,
-    openPicker,
+    openPicker
   };
 }

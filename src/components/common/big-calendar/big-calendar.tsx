@@ -73,7 +73,7 @@ function DragMoveMonitor(props: DragMoveMonitorProps) {
 export function BigCalendar(props: BigCalendarProps) {
   const { t } = useTranslation();
   const direction = useDirection();
-  const { isMobile } = useBreakpoint();
+  const { isMobile, isBelow } = useBreakpoint();
   const [hideEscapeHint, setHideEscapeHint] = useState(true);
   const [activeEvent, setActiveEvent] = useState<CalendarEvent | null>(null);
   const [draggedHeight, setDraggedHeight] = useState(0);
@@ -111,6 +111,7 @@ export function BigCalendar(props: BigCalendarProps) {
     })
   );
 
+  const workingHours = props.workingHours ?? DEFAULT_WORKING_HOURS;
 
   const calculateSnappedMinutes = useCallback(
     (deltaY: number, originalStartDate: Date): number => {
@@ -284,7 +285,7 @@ export function BigCalendar(props: BigCalendarProps) {
     onSelectedUserIdChange: props.onSelectedUserIdChange,
     weekStartsOn: props.weekStartsOn ?? 0,
     visibleHours: props.visibleHours ?? DEFAULT_VISIBLE_HOURS,
-    workingHours: props.workingHours ?? DEFAULT_WORKING_HOURS,
+    workingHours,
     badgeVariant: props.badgeVariant ?? 'colored'
   });
 
@@ -629,7 +630,7 @@ export function BigCalendar(props: BigCalendarProps) {
             {calendarState.view === 'range' && <CalendarRangeView />}
             {calendarState.view === 'doctor' && <CalendarDoctorView />}
           </div>
-          {props.isFullScreen && (
+          {props.isFullScreen && !isBelow('xl') && (
             <AnimatePresence>
               {!hideEscapeHint && (
                 <motion.div

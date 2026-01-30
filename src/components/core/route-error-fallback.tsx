@@ -1,15 +1,49 @@
+import { ArrowClockwiseIcon, ToothIcon } from '@phosphor-icons/react';
 import { useRouter } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle
+} from '@/components/ui/empty';
 
-export function RouteErrorFallback() {
+interface RouteErrorFallbackProps {
+  error?: Error;
+}
+
+export function RouteErrorFallback(props: RouteErrorFallbackProps) {
+  const { t } = useTranslation();
   const router = useRouter();
 
+  const handleRetry = () => {
+    router.invalidate();
+  };
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p className="text-muted-foreground">An error occurred while loading this page.</p>
-      <Button onClick={() => router.invalidate()}>Try again</Button>
+    <div className="flex min-h-screen items-center justify-center p-6">
+      <Empty className="max-w-md border-none">
+        <EmptyMedia variant="icon">
+          <ToothIcon
+            weight="duotone"
+            className="size-5 text-secondary-foreground"
+          />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>{t('errors.route.title')}</EmptyTitle>
+          <EmptyDescription>{t('errors.route.description')}</EmptyDescription>
+          <p className="text-xs text-text-tertiary font-mono mt-3 p-2 bg-background-surface rounded-md">
+            {props.error.message}
+          </p>
+        </EmptyHeader>
+        <Button variant="outline" onClick={handleRetry}>
+          <ArrowClockwiseIcon className="size-4" weight="regular" />
+          {t('errors.route.retry')}
+        </Button>
+      </Empty>
     </div>
   );
 }

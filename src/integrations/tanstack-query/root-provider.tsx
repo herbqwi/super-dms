@@ -3,9 +3,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const STALE_TIME_DEFAULT = Infinity;
 const GC_TIME_DEFAULT = Infinity;
 
+export function getContext() {
+  return {
+    queryClient: getQueryClient()
+  };
+}
+
 let queryClient: QueryClient | null = null;
 
-export function getQueryClient() {
+function getQueryClient() {
   if (queryClient) {
     return queryClient;
   }
@@ -28,12 +34,6 @@ export function getQueryClient() {
   });
 
   return queryClient;
-}
-
-export function getContext() {
-  return {
-    queryClient: getQueryClient()
-  };
 }
 
 interface ProviderProps {

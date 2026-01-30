@@ -35,5 +35,3 @@ Bun.serve({
     return new Response('Not Found', { status: 404 });
   }
 });
-
-console.log(`Server running at http://${hostname}:${port}`);

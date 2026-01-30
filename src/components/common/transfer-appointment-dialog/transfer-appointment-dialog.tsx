@@ -3,14 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { DialogWrapper } from '@/components/common/dialog-wrapper';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { type TransferAppointmentPayload, useDialogsStore } from '@/stores/dialogs';
+import { useDialogsStore } from '@/stores/dialogs';
 
 interface TransferAppointmentDialogProps {
   onConfirm: () => void;
-}
-
-interface TransferExtras {
-  isTransferring?: boolean;
 }
 
 export function TransferAppointmentDialog(
@@ -18,8 +14,8 @@ export function TransferAppointmentDialog(
 ) {
   const { t } = useTranslation();
   const isOpen = useDialogsStore((state) => state.isOpen('transferAppointment'));
-  const transferData = useDialogsStore((state) => state.getData<TransferAppointmentPayload>('transferAppointment'));
-  const extras = useDialogsStore((state) => state.getExtras<TransferExtras>('transferAppointment'));
+  const transferData = useDialogsStore((state) => state.getData('transferAppointment'));
+  const extras = useDialogsStore((state) => state.getExtras('transferAppointment'));
   const closeFn = useDialogsStore((state) => state.close);
   const isTransferring = extras?.isTransferring ?? false;
   const handleOpenChange = (nextOpen: boolean) => {

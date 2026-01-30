@@ -1,2 +1,1 @@
-export * from "./appointment-details-dialog";
-export * from "./appointment-details-step";
+export * from './appointment-details-dialog';

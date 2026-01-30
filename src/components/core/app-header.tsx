@@ -1,44 +1,47 @@
 import { useState } from 'react';
 
+import { authClient } from '@/lib/auth-client';
 import {
+  BuildingOfficeIcon,
   CaretDownIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
   GearIcon,
   ListIcon,
   SignOutIcon,
   XIcon
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useRouterState } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { UserAvatar } from '../ui/avatar';
+import { Menu, MenuGroup, MenuItem, MenuPopup, MenuTrigger } from '../ui/menu';
+import { Separator } from '../ui/separator';
+import { NotificationsPopover } from './notifications-popover';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
-import { Menu, MenuGroup, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu';
-import { Separator } from '@/components/ui/separator';
-import { UserAvatar } from '@/components/ui/avatar';
 import { useBreakpoint } from '@/hooks/common';
+import { useBreadcrumbs } from '@/hooks/core/breadcrumbs';
+import { useProfile } from '@/hooks/pages/_app/settings/profile';
+import { useAuthStore } from '@/stores/auth';
 import { useDialogsStore } from '@/stores/dialogs';
-import { authClient } from '@/lib/auth-client';
 import { cn } from '@/utils/common';
 
 export function AppHeader() {
+  const breadcrumbs = useBreadcrumbs();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const router = useRouterState();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { isMobile } = useBreakpoint();
+
+  const profile = useProfile();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-
-  const session = authClient.useSession();
-  const userName = session.data?.user?.name || session.data?.user?.email || 'Admin';
-  const userEmail = session.data?.user?.email || '';
-  const userImage = session.data?.user?.image;
-
-  const currentPath = router.location.pathname;
-  const currentPageTitle = getPageTitle(currentPath, t);
+  const setLoggingOut = useAuthStore((state) => state.setLoggingOut);
 
   const handlePrefetchSettings = () => {
-    router.matches.find((m) => m.routeId === '/_app/settings');
+    router.preloadRoute({ to: '/settings' });
   };
 
   const handleSettings = () => {
@@ -46,31 +49,40 @@ export function AppHeader() {
   };
 
   const handleSignOut = async () => {
+    setLoggingOut(true);
     try {
       await authClient.signOut();
     } catch (error) {
-      void error;
+      console.error('Sign-out error:', error);
     }
     queryClient.clear();
-    window.location.href = '/sign-in';
+    navigate({ to: '/sign-in', replace: true });
   };
 
   const openFn = useDialogsStore((state) => state.open);
+  const openSwitchClinicModal = () => openFn('switchClinic');
   const openMobileSidebar = () => openFn('mobileSidebar');
   const closeProfileMenu = () => setIsProfileMenuOpen(false);
 
+  const userName = profile.profileData.name || profile.profileData.email || '?';
+  const userEmail = profile.profileData.email || '';
+  const currentBreadcrumb = breadcrumbs.items[breadcrumbs.items.length - 1];
+
   const profileHeader = (
     <div className="flex items-center gap-3 px-3 py-3 border-b border-border">
-      <UserAvatar name={userName} imageUrl={userImage} size="lg" />
+      <UserAvatar
+        name={userName}
+        imageUrl={profile.profileData.image}
+        size="lg"
+      />
       <div className="flex flex-col min-w-0">
         <p className="text-base font-medium text-text-primary truncate">
-          {session.data?.user?.name || t('header.noName')}
+          {profile.profileData.name || t('settings.profile.noName')}
         </p>
         <p className="text-sm text-text-tertiary truncate">{userEmail}</p>
       </div>
     </div>
   );
-
   const desktopMenuContent = (
     <>
       {profileHeader}
@@ -83,6 +95,10 @@ export function AppHeader() {
           <GearIcon className="size-5" weight="duotone" />
           {t('header.settings')}
         </MenuItem>
+        <MenuItem className="cursor-pointer" onClick={openSwitchClinicModal}>
+          <BuildingOfficeIcon className="size-5" weight="duotone" />
+          {t('switchClinic.modal.title')}
+        </MenuItem>
         <MenuItem
           className="cursor-pointer"
           variant="destructive"
@@ -94,7 +110,6 @@ export function AppHeader() {
       </MenuGroup>
     </>
   );
-
   const mobileMenuContent = (
     <>
       <div className="flex items-center justify-between px-4 py-4 border-b border-border">
@@ -126,6 +141,17 @@ export function AppHeader() {
         </button>
         <button
           type="button"
+          className="relative z-10 flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-primary outline-none transition-colors duration-200 w-full hover:bg-secondary"
+          onClick={() => {
+            closeProfileMenu();
+            openSwitchClinicModal();
+          }}
+        >
+          <BuildingOfficeIcon className="size-5" weight="duotone" />
+          {t('switchClinic.modal.title')}
+        </button>
+        <button
+          type="button"
           className="relative z-10 flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-error outline-none transition-colors duration-200 w-full hover:bg-secondary"
           onClick={() => {
             closeProfileMenu();
@@ -138,7 +164,6 @@ export function AppHeader() {
       </div>
     </>
   );
-
   return (
     <div className="flex items-center justify-between ps-3 md:ps-6 border-b border-border-default bg-background-base">
       <div className="flex items-center gap-x-2">
@@ -151,14 +176,41 @@ export function AppHeader() {
           prefixIconProps={{ className: 'size-5', weight: 'regular' }}
           aria-label={t('common.menu')}
         />
-        <span className="hidden md:block text-sm font-medium text-text-primary">
-          {currentPageTitle}
-        </span>
-        <span className="md:hidden text-sm font-medium text-text-primary truncate max-w-[150px]">
-          {currentPageTitle}
-        </span>
+        <nav
+          aria-label="Breadcrumb"
+          className="hidden md:flex items-center gap-x-2"
+        >
+          {breadcrumbs.items.map((item, index) => (
+            <div key={item.href} className="flex items-center gap-x-2">
+              <Button
+                variant="link"
+                size="link"
+                className={cn(
+                  'text-sm text-text-secondary gap-x-1',
+                  item.isCurrent && 'text-secondary-foreground cursor-default'
+                )}
+                prefixIcon={item.icon}
+                onClick={() => breadcrumbs.navigate(item.href)}
+              >
+                <span className="whitespace-nowrap">{item.label}</span>
+              </Button>
+              {index < breadcrumbs.items.length - 1 &&
+                (breadcrumbs.direction === 'rtl' ? (
+                  <CaretLeftIcon className="size-4 text-text-tertiary" />
+                ) : (
+                  <CaretRightIcon className="size-4 text-text-tertiary" />
+                ))}
+            </div>
+          ))}
+        </nav>
+        {currentBreadcrumb && (
+          <span className="md:hidden text-sm font-medium text-text-primary truncate max-w-[150px]">
+            {currentBreadcrumb.label}
+          </span>
+        )}
       </div>
       <div className="flex items-center">
+        <NotificationsPopover />
         <Separator orientation="vertical" containerClassName="h-12 md:h-16" />
         {isMobile ? (
           <Dialog open={isProfileMenuOpen} onOpenChange={setIsProfileMenuOpen}>
@@ -168,13 +220,14 @@ export function AppHeader() {
               size="equal"
               onClick={() => setIsProfileMenuOpen(true)}
             >
-              <UserAvatar name={userName} imageUrl={userImage} size="sm" />
+              <UserAvatar
+                name={userName}
+                imageUrl={profile.profileData.image}
+                size="sm"
+              />
             </Button>
             <DialogContent
-              className={cn(
-                'max-h-[90dvh] rounded-t-2xl border-0 shadow-xl p-0 top-auto bottom-0 translate-y-0',
-                'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom max-md:gap-0'
-              )}
+              className="max-h-[90dvh] rounded-t-2xl border-0 shadow-xl p-0 top-auto bottom-0 translate-y-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom max-md:gap-0"
               showCloseButton={false}
             >
               {mobileMenuContent}
@@ -186,13 +239,20 @@ export function AppHeader() {
               className="h-14 md:h-16 p-0 hover:bg-primary/5 rounded-none active:bg-primary/8 px-3 md:ps-3 md:pe-5 flex items-center gap-2 cursor-pointer outline-none"
               render={<div />}
             >
-              <UserAvatar name={userName} imageUrl={userImage} size="md" />
+              <UserAvatar
+                name={userName}
+                imageUrl={profile.profileData.image}
+                size="md"
+              />
               <div className="hidden md:flex flex-col items-start max-w-32">
                 <p className="text-sm group-hover:text-primary duration-200 transition-colors truncate w-full">
-                  {session.data?.user?.name || t('header.noName')}
+                  {profile.profileData.name || t('settings.profile.noName')}
                 </p>
                 <p className="text-xs text-text-tertiary group-hover:text-text-secondary duration-200 transition-colors truncate w-full">
-                  {t('header.superAdmin')}
+                  {t(
+                    `settings.profile.roles.${profile.profileData.role}`,
+                    profile.profileData.role
+                  )}
                 </p>
               </div>
               <CaretDownIcon className="hidden md:block size-4.5 text-text-tertiary ms-1.5 group-hover:text-text-secondary duration-200 transition-colors" />
@@ -208,15 +268,4 @@ export function AppHeader() {
       </div>
     </div>
   );
-}
-
-function getPageTitle(path: string, t: (key: string) => string): string {
-  const routes: Record<string, string> = {
-    '/dashboard': t('sidebar.dashboard'),
-    '/users': t('sidebar.users'),
-    '/clinics': t('sidebar.clinics'),
-    '/transactions': t('sidebar.transactions'),
-    '/settings': t('sidebar.settings')
-  };
-  return routes[path] || t('sidebar.dashboard');
 }

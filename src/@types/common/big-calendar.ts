@@ -1,111 +1,128 @@
-export type CalendarView = "range" | "month" | "doctor";
+import type { ReactNode } from 'react';
+
+export type CalendarView = 'range' | 'month' | 'doctor';
 
 export type RangeDays = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
-export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
 export type EventColor =
-  | "blue"
-  | "green"
-  | "red"
-  | "yellow"
-  | "purple"
-  | "gray"
-  | "orange";
+  | 'blue'
+  | 'green'
+  | 'red'
+  | 'yellow'
+  | 'purple'
+  | 'orange'
+  | 'gray';
+
+export type BadgeVariant = 'dot' | 'colored' | 'mixed';
 
 export interface CalendarUser {
   id: string;
   name: string;
+  picturePath: string | null;
 }
 
 export interface CalendarDoctor {
   id: string;
   name: string;
-  specialty?: string;
+  avatar: string | null;
+  specialty: string;
   color: string;
-  avatar?: string | null;
 }
 
+export type InvoiceStatus =
+  | 'draft'
+  | 'pending'
+  | 'partial'
+  | 'paid'
+  | 'overdue'
+  | 'cancelled';
+
 export interface CalendarEvent {
-  id: string | number;
-  title: string;
+  id: number | string;
   startDate: string;
   endDate: string;
   patientName: string;
-  dentistId?: string | null;
-  description?: string | null;
   color: EventColor;
+  description: string;
   user: CalendarUser;
-  patientId?: string | null;
+  patientId?: string;
+  dentistId?: string;
   treatmentPlanId?: string | null;
+  invoiceId?: string | null;
+  invoiceStatus?: InvoiceStatus | null;
 }
 
-export interface WorkingHoursSlot {
+export interface CalendarCell {
+  day: number;
+  currentMonth: boolean;
+  date: Date;
+}
+
+export interface WorkingHours {
+  [key: number]: { from: number; to: number };
+}
+
+export interface VisibleHours {
   from: number;
   to: number;
 }
 
-export type WorkingHours = Record<number, WorkingHoursSlot | null>;
-
-export interface CalendarCell {
-  date: Date;
-  day: number;
-  currentMonth: boolean;
+export interface CalendarClassNames {
+  root?: string;
+  header?: string;
+  viewContainer?: string;
+  monthView?: string;
+  rangeView?: string;
+  weekView?: string;
+  dayView?: string;
+  doctorView?: string;
 }
 
-export interface BigCalendarRenderers {
-  renderHeaderActions?: () => React.ReactNode;
+export interface CalendarRenderers {
+  renderHeaderActions?: () => ReactNode;
   doctorViewEmptyState?: {
-    title?: string;
+    title: string;
     description?: string;
   };
 }
 
-export interface BigCalendarClassNames {
-  root?: string;
-  header?: string;
-  viewContainer?: string;
-  rangeView?: string;
-  dayView?: string;
-  weekView?: string;
-  monthView?: string;
-  doctorView?: string;
-}
-
 export interface BigCalendarProps {
   events: CalendarEvent[];
-  users?: CalendarUser[];
+  users: CalendarUser[];
   doctors?: CalendarDoctor[];
+  disableDragDrop?: boolean;
   view?: CalendarView;
   defaultView?: CalendarView;
   onViewChange?: (view: CalendarView) => void;
   rangeDays?: RangeDays;
   defaultRangeDays?: RangeDays;
-  onRangeDaysChange?: (range: RangeDays) => void;
+  onRangeDaysChange?: (rangeDays: RangeDays) => void;
   selectedDate?: Date;
   defaultSelectedDate?: Date;
   onSelectedDateChange?: (date: Date) => void;
-  selectedUserId?: string | null;
-  defaultSelectedUserId?: string | null;
-  onSelectedUserIdChange?: (userId: string | null) => void;
-  weekStartsOn?: WeekStart;
-  visibleHours?: [number, number];
+  selectedUserId?: string | 'all';
+  defaultSelectedUserId?: string | 'all';
+  onSelectedUserIdChange?: (userId: string | 'all') => void;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  visibleHours?: VisibleHours;
   workingHours?: WorkingHours;
-  badgeVariant?: "colored" | "outlined";
-  disableDragDrop?: boolean;
+  badgeVariant?: BadgeVariant;
+  className?: string;
+  classNames?: CalendarClassNames;
+  renderers?: CalendarRenderers;
   onEventPress?: (event: CalendarEvent) => void;
   onEventDrop?: (
     event: CalendarEvent,
     newStartDate: Date,
-    newEndDate: Date,
+    newEndDate: Date
   ) => void;
-  onEventResize?: (event: CalendarEvent, newEndDate: Date) => void;
   onEventDoctorChange?: (
     event: CalendarEvent,
     newDoctorId: string,
     newStartDate: Date,
-    newEndDate: Date,
+    newEndDate: Date
   ) => void;
+  onEventResize?: (event: CalendarEvent, newEndDate: Date) => void;
   onEventsDelete?: (events: CalendarEvent[]) => void;
   onDatePress?: (date: Date) => void;
   onTimeSlotPress?: (date: Date, hour: number, minute: number) => void;
@@ -113,15 +130,38 @@ export interface BigCalendarProps {
     date: Date,
     hour: number,
     minute: number,
-    doctorId: string,
+    doctorId: string
   ) => void;
   onFullScreenToggle?: () => void;
   isFullScreen?: boolean;
-  className?: string;
-  classNames?: BigCalendarClassNames;
-  renderers?: BigCalendarRenderers;
   showViewSwitcher?: boolean;
   showDateNavigator?: boolean;
   showFullScreenButton?: boolean;
   showCountSection?: boolean;
+}
+
+export interface UseBigCalendarOptions {
+  events: CalendarEvent[];
+  users: CalendarUser[];
+  doctors?: CalendarDoctor[];
+  view?: CalendarView;
+  defaultView?: CalendarView;
+  onViewChange?: (view: CalendarView) => void;
+  rangeDays?: RangeDays;
+  defaultRangeDays?: RangeDays;
+  onRangeDaysChange?: (rangeDays: RangeDays) => void;
+  selectedDate?: Date;
+  defaultSelectedDate?: Date;
+  onSelectedDateChange?: (date: Date) => void;
+  selectedUserId?: string | 'all';
+  defaultSelectedUserId?: string | 'all';
+  onSelectedUserIdChange?: (userId: string | 'all') => void;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  visibleHours?: VisibleHours;
+  workingHours?: WorkingHours;
+  badgeVariant?: BadgeVariant;
+}
+
+export interface CalendarEventWithPosition extends CalendarEvent {
+  position: number;
 }

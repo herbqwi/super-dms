@@ -1,8 +1,8 @@
+import type { DataTableAction } from '@/@types/common/data-table';
 import type { Icon } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 
 import { DataTableSearch } from './data-table-search';
-import type { DataTableAction } from '@/@types/common/data-table';
 import { LimitedActionButton } from '@/components/common/limited-action-button';
 import type { DataTableHook } from '@/hooks/common/data-table';
 

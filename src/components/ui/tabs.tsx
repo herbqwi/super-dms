@@ -86,5 +86,5 @@ export {
   TabsTab,
   TabsTab as TabsTrigger,
   TabsPanel,
-  TabsPanel as TabsContent
+  TabsPanel as TabsContent,
 };

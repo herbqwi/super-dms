@@ -1,0 +1,62 @@
+import type { paths } from '@/@types/generated/api';
+import type { UseQueryOptions } from '@tanstack/react-query';
+
+export type InvoiceListResponse =
+  paths['/api/v1/invoices']['get']['responses']['200']['content']['application/json'];
+
+export type InvoiceListItem = InvoiceListResponse['data'][number];
+
+export type InvoiceResponse =
+  paths['/api/v1/invoices/{invoiceId}']['get']['responses']['200']['content']['application/json'];
+
+export type InvoiceStatus = InvoiceResponse['status'];
+
+export type InvoicePayment = NonNullable<InvoiceResponse['payments']>[number];
+
+export type InvoiceAppointment = NonNullable<
+  InvoiceResponse['appointments']
+>[number];
+
+export type InvoicePatient = NonNullable<InvoiceResponse['patient']>;
+
+export type InvoiceTreatmentPlan = NonNullable<
+  InvoiceResponse['treatmentPlan']
+>;
+
+export type InvoiceProcedure = NonNullable<
+  InvoiceResponse['procedures']
+>[number];
+
+export type CreateInvoiceRequest = NonNullable<
+  paths['/api/v1/invoices']['post']['requestBody']
+>['content']['application/json'];
+export type CreateInvoiceResponse =
+  paths['/api/v1/invoices']['post']['responses']['201']['content']['application/json'];
+
+export type UpdateInvoiceRequest = NonNullable<
+  paths['/api/v1/invoices/{invoiceId}']['patch']['requestBody']
+>['content']['application/json'];
+export type UpdateInvoiceResponse =
+  paths['/api/v1/invoices/{invoiceId}']['patch']['responses']['200']['content']['application/json'];
+
+export type IssueInvoiceResponse =
+  paths['/api/v1/invoices/{invoiceId}/issue']['post']['responses']['200']['content']['application/json'];
+
+export type CancelInvoiceResponse =
+  paths['/api/v1/invoices/{invoiceId}/cancel']['post']['responses']['200']['content']['application/json'] & {
+    refundedAmount: number;
+  };
+
+export type AddInvoicePaymentRequest = NonNullable<
+  paths['/api/v1/invoices/{invoiceId}/payments']['post']['requestBody']
+>['content']['application/json'];
+export type AddInvoicePaymentResponse =
+  paths['/api/v1/invoices/{invoiceId}/payments']['post']['responses']['201']['content']['application/json'];
+
+export type GetInvoicesQueryParams =
+  paths['/api/v1/invoices']['get']['parameters']['query'];
+
+export type InvoicesQueryOptions<TData> = Omit<
+  UseQueryOptions<TData, unknown>,
+  'queryFn' | 'queryKey'
+>;

@@ -1,36 +1,85 @@
-import js from "@eslint/js";
-import globals from "globals";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import tseslint from "typescript-eslint";
-import { defineConfig, globalIgnores } from "eslint/config";
+// @ts-check
+import js from '@eslint/js';
+import eslintPluginQuery from '@tanstack/eslint-plugin-query';
+import eslintConfigPrettier from 'eslint-config-prettier';
+import eslintPluginImport from 'eslint-plugin-import';
+import eslintPluginReact from 'eslint-plugin-react';
+import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default defineConfig([
-  globalIgnores(["dist"]),
+export default tseslint.config(
   {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
+    ignores: [
+      'dist/',
+      'node_modules/',
+      'package-lock.json',
+      '.env',
+      '.env.*',
+      'src/routes/routeTree.gen.ts',
+      '.opencode/'
+    ]
+  },
+
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+
+  {
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    plugins: {
+      react: eslintPluginReact,
+      'react-hooks': eslintPluginReactHooks
+    },
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: { ...globals.browser }
+    },
+    settings: {
+      react: { version: 'detect' }
     },
     rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "error",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
-      ],
-      "@typescript-eslint/no-empty-object-type": "off",
-      "react-refresh/only-export-components": "off",
-      "react-hooks/preserve-manual-memoization": "off",
-      "react-hooks/set-state-in-effect": "off",
-      "react-hooks/refs": "off",
-      "react-hooks/incompatible-library": "off",
-      "react-hooks/exhaustive-deps": "warn",
-    },
+      ...eslintPluginReact.configs.recommended.rules,
+      ...eslintPluginReactHooks.configs.recommended.rules,
+      'react/react-in-jsx-scope': 'off',
+      'react/prop-types': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/incompatible-library': 'off'
+    }
   },
-]);
+
+  {
+    plugins: {
+      '@tanstack/query': eslintPluginQuery
+    },
+    rules: {
+      ...eslintPluginQuery.configs.recommended.rules
+    }
+  },
+
+  {
+    plugins: {
+      import: eslintPluginImport
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_' }
+      ],
+      'no-unused-vars': 'off',
+      'no-unreachable': 'warn',
+      'no-useless-constructor': 'warn',
+      'no-useless-return': 'warn',
+      'no-unneeded-ternary': 'warn',
+      'no-empty': 'warn',
+      'no-duplicate-imports': 'off',
+      'import/no-duplicates': 'warn',
+      'react/self-closing-comp': 'warn',
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      '@typescript-eslint/no-empty-object-type': 'off'
+    }
+  },
+
+  eslintConfigPrettier
+);

@@ -1,12 +1,28 @@
 import { StrictMode } from 'react';
 
+import { getDirection, i18n, resolveLocale } from '@/integrations/i18n';
+import { setRouterInstance } from '@/lib/router';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import ReactDOM from 'react-dom/client';
 
-import { RootProviders, RouteErrorFallback, getContext } from './components/core';
+import {
+  RootProviders,
+  RouteErrorFallback,
+  getContext
+} from './components/core';
 import { routeTree } from './routeTree.gen';
-import '@/integrations/i18n';
 import './styles.css';
+
+const initialLocale = resolveLocale(i18n.resolvedLanguage ?? i18n.language);
+const initialDirection = getDirection(initialLocale);
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = initialLocale;
+  document.documentElement.dir = initialDirection;
+  if (document.body) {
+    document.body.dir = initialDirection;
+  }
+}
 
 const router = createRouter({
   routeTree,
@@ -20,6 +36,8 @@ const router = createRouter({
   defaultPendingMs: Infinity,
   defaultErrorComponent: RouteErrorFallback
 });
+
+setRouterInstance(router);
 
 declare module '@tanstack/react-router' {
   interface Register {

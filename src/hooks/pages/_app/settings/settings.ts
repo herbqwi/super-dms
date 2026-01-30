@@ -1,27 +1,27 @@
-import { useCallback, useEffect, useState } from "react";
-
-import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { useCallback, useEffect, useState } from 'react';
 
 import type {
   AppearanceSettings,
-  SettingsTab,
-} from "@/@types/pages/_app/settings";
-import { userPreferences } from "@/api/user-preferences";
-import { type Locale, getDirection } from "@/integrations/i18n/config";
+  SettingsTab
+} from '@/@types/pages/_app/settings';
+import { userPreferences } from '@/api/user-preferences';
+import { type Locale, getDirection } from '@/integrations/i18n/config';
+import { useBlocker, useNavigate, useSearch } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+
 import {
   type FontSize,
   type ThemeMode,
-  useUserPreferencesStore,
-} from "@/stores/user-preferences";
+  useUserPreferencesStore
+} from '@/stores/user-preferences';
 import {
   applyFontSize,
   applyPrimaryColor,
-  applyThemeMode,
-} from "@/utils/common/apply-preferences";
+  applyThemeMode
+} from '@/utils/common/apply-preferences';
 
-const DEFAULT_SETTINGS_TAB: SettingsTab = "profile";
+const DEFAULT_SETTINGS_TAB: SettingsTab = 'profile';
 
 export type SettingsHook = ReturnType<typeof useSettings>;
 
@@ -29,20 +29,20 @@ export function useSettings() {
   const { t, i18n } = useTranslation();
   const store = useUserPreferencesStore();
   const navigate = useNavigate();
-  const { tab } = useSearch({ from: "/_app/settings" });
+  const { tab } = useSearch({ from: '/_app/settings' });
   const activeTab = tab ?? DEFAULT_SETTINGS_TAB;
 
   const updatePreferencesMutation = userPreferences.useUpdateUserPreferences();
 
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const shouldWarnOnLeave = isDirty && activeTab === "appearance";
+  const shouldWarnOnLeave = isDirty && activeTab === 'appearance';
 
   const [formState, setFormState] = useState<AppearanceSettings>({
     primaryColor: store.appearance.primaryColor,
     fontSize: store.appearance.fontSize,
     theme: store.appearance.theme,
-    language: store.appearance.language,
+    language: store.appearance.language
   });
 
   useEffect(() => {
@@ -50,13 +50,13 @@ export function useSettings() {
       primaryColor: store.appearance.primaryColor,
       fontSize: store.appearance.fontSize,
       theme: store.appearance.theme,
-      language: store.appearance.language,
+      language: store.appearance.language
     });
   }, [
     store.appearance.primaryColor,
     store.appearance.fontSize,
     store.appearance.theme,
-    store.appearance.language,
+    store.appearance.language
   ]);
 
   useEffect(() => {
@@ -64,9 +64,9 @@ export function useSettings() {
       return;
     }
     navigate({
-      to: "/settings",
+      to: '/settings',
       search: (prev) => ({ ...prev, tab: DEFAULT_SETTINGS_TAB }),
-      replace: true,
+      replace: true
     });
   }, [navigate, tab]);
 
@@ -77,12 +77,12 @@ export function useSettings() {
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      event.returnValue = "";
+      event.returnValue = '';
     };
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener('beforeunload', handleBeforeUnload);
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, [shouldWarnOnLeave]);
 
@@ -117,7 +117,7 @@ export function useSettings() {
       document.documentElement.dir = getDirection(language);
       document.documentElement.lang = language;
     },
-    [i18n],
+    [i18n]
   );
 
   const handleSave = useCallback(async () => {
@@ -127,7 +127,7 @@ export function useSettings() {
         primaryColor: formState.primaryColor,
         fontSize: formState.fontSize,
         theme: formState.theme,
-        language: formState.language,
+        language: formState.language
       });
 
       store.setAppearance(formState);
@@ -143,9 +143,9 @@ export function useSettings() {
       applyFontSize(formState.fontSize);
 
       setIsDirty(false);
-      toast.success(t("settings.saveSuccess"));
+      toast.success(t('settings.saveSuccess'));
     } catch {
-      toast.error(t("settings.saveError"));
+      toast.error(t('settings.saveError'));
     } finally {
       setIsSaving(false);
     }
@@ -156,7 +156,7 @@ export function useSettings() {
       primaryColor: store.appearance.primaryColor,
       fontSize: store.appearance.fontSize,
       theme: store.appearance.theme,
-      language: store.appearance.language,
+      language: store.appearance.language
     });
     applyPrimaryColor(store.appearance.primaryColor);
     applyFontSize(store.appearance.fontSize);
@@ -175,34 +175,34 @@ export function useSettings() {
     shouldBlockFn: ({ current, next }) => {
       const nextSearch = next.search;
       const nextTab =
-        nextSearch && typeof nextSearch === "object"
+        nextSearch && typeof nextSearch === 'object'
           ? (nextSearch as Record<string, unknown>).tab
           : undefined;
       const isStayingInAppearance =
-        current.pathname === next.pathname && nextTab === "appearance";
+        current.pathname === next.pathname && nextTab === 'appearance';
 
       if (isStayingInAppearance) {
         return false;
       }
 
-      const shouldLeave = window.confirm(t("settings.leaveWarning"));
+      const shouldLeave = window.confirm(t('settings.leaveWarning'));
       if (!shouldLeave) {
         return true;
       }
 
       handleCancel();
       return false;
-    },
+    }
   });
 
   const setActiveTab = useCallback(
     (nextTab: SettingsTab) => {
       navigate({
-        to: "/settings",
-        search: (prev) => ({ ...prev, tab: nextTab }),
+        to: '/settings',
+        search: (prev) => ({ ...prev, tab: nextTab })
       });
     },
-    [navigate],
+    [navigate]
   );
 
   return {
@@ -216,6 +216,6 @@ export function useSettings() {
     handleThemeChange,
     handleLanguageChange,
     handleSave,
-    handleCancel,
+    handleCancel
   };
 }

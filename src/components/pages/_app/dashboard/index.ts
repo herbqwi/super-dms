@@ -1,3 +1,4 @@
-export * from './kpi-cards-section';
-export * from './user-growth-section';
-export * from './recent-users-section';
+export * from './kpi-cards-section/kpi-cards-section';
+export * from './total-visitors-section/total-visitors-section';
+export * from './greeting-section';
+export * from './all-customers-table-section/all-customers-table-section';

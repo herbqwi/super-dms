@@ -1,15 +1,15 @@
-import { type Locale, getDirection } from "@/integrations/i18n/config";
+import { type Locale, getDirection } from '@/integrations/i18n/config';
 
-import type { FontSize, ThemeMode } from "@/stores/user-preferences";
+import type { FontSize, ThemeMode } from '@/stores/user-preferences';
 
-const NO_TRANSITIONS_CLASS = "no-transitions";
+const NO_TRANSITIONS_CLASS = 'no-transitions';
 let transitionDisableToken = 0;
 
-const DEFAULT_PRIMARY_COLOR = "#2e6acd";
-const ACCENT_OVERRIDES_STYLE_ID = "dms-accent-overrides";
+const DEFAULT_PRIMARY_COLOR = '#2e6acd';
+const ACCENT_OVERRIDES_STYLE_ID = 'dms-accent-overrides';
 
 export function withTransitionsDisabled(action: () => void) {
-  if (typeof document === "undefined") {
+  if (typeof document === 'undefined') {
     action();
     return;
   }
@@ -27,7 +27,7 @@ export function withTransitionsDisabled(action: () => void) {
     action();
   } finally {
     const schedule = (callback: () => void) => {
-      if (typeof window !== "undefined" && window.requestAnimationFrame) {
+      if (typeof window !== 'undefined' && window.requestAnimationFrame) {
         window.requestAnimationFrame(callback);
       } else {
         setTimeout(callback, 0);
@@ -45,27 +45,27 @@ export function withTransitionsDisabled(action: () => void) {
 }
 
 export function applyThemeMode(theme: ThemeMode) {
-  if (typeof document === "undefined" || typeof window === "undefined") {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
     return;
   }
 
   withTransitionsDisabled(() => {
     const root = document.documentElement;
     const isDark =
-      theme === "dark" ||
-      (theme === "system" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
+      theme === 'dark' ||
+      (theme === 'system' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     if (isDark) {
-      root.classList.add("dark");
+      root.classList.add('dark');
     } else {
-      root.classList.remove("dark");
+      root.classList.remove('dark');
     }
   });
 }
 
 export function applyPrimaryColor(color: string) {
-  if (typeof document === "undefined") {
+  if (typeof document === 'undefined') {
     return;
   }
 
@@ -74,12 +74,12 @@ export function applyPrimaryColor(color: string) {
     return;
   }
 
-  root.style.setProperty("--primary", color);
+  root.style.setProperty('--primary', color);
 
   const hoverColor = adjustBrightness(color, -5);
   const activeColor = adjustBrightness(color, 10);
-  root.style.setProperty("--primary-hover", hoverColor);
-  root.style.setProperty("--primary-active", activeColor);
+  root.style.setProperty('--primary-hover', hoverColor);
+  root.style.setProperty('--primary-active', activeColor);
 
   applyAccentPalette(color);
 }
@@ -96,7 +96,7 @@ export function applyLanguageDirection(language: Locale) {
 }
 
 function adjustBrightness(hex: string, percent: number): string {
-  const num = parseInt(hex.replace("#", ""), 16);
+  const num = parseInt(hex.replace('#', ''), 16);
   const amt = Math.round(2.55 * percent);
   const R = Math.max(0, Math.min(255, (num >> 16) + amt));
   const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00ff) + amt));
@@ -157,11 +157,13 @@ function buildAccentPalette(primary: string): AccentPalette | null {
 
   const white: Rgb = { r: 255, g: 255, b: 255 };
   const black: Rgb = { r: 0, g: 0, b: 0 };
-  const darkBase: Rgb = { r: 11, g: 13, b: 17 };
+  const darkBase: Rgb = { r: 11, g: 13, b: 17 }; // #0b0d11
 
+  // Light mode: mix primary with white for light backgrounds
   const lightPrimaryLight = rgbToHex(mixRgb(primaryRgb, white, 0.9));
   const lightPrimaryLightActive = rgbToHex(mixRgb(primaryRgb, white, 0.8));
 
+  // Dark mode: mix primary with dark base for dark-appropriate backgrounds
   const darkPrimaryLight = rgbToHex(mixRgb(primaryRgb, darkBase, 0.85));
   const darkPrimaryLightActive = rgbToHex(mixRgb(primaryRgb, darkBase, 0.75));
 
@@ -170,9 +172,9 @@ function buildAccentPalette(primary: string): AccentPalette | null {
   const lightSecondaryActive = rgbToHex(mixRgb(primaryRgb, white, 0.89));
   const lightSecondaryForeground = rgbToHex(mixRgb(primaryRgb, black, 0.25));
 
-  const darkSecondaryBase = parseHexColor("#161a22");
-  const darkSecondaryHoverBase = parseHexColor("#1c202a");
-  const darkSecondaryActiveBase = parseHexColor("#222836");
+  const darkSecondaryBase = parseHexColor('#161a22');
+  const darkSecondaryHoverBase = parseHexColor('#1c202a');
+  const darkSecondaryActiveBase = parseHexColor('#222836');
 
   if (
     !darkSecondaryBase ||
@@ -184,10 +186,10 @@ function buildAccentPalette(primary: string): AccentPalette | null {
 
   const darkSecondary = rgbToHex(mixRgb(darkSecondaryBase, primaryRgb, 0.08));
   const darkSecondaryHover = rgbToHex(
-    mixRgb(darkSecondaryHoverBase, primaryRgb, 0.1),
+    mixRgb(darkSecondaryHoverBase, primaryRgb, 0.1)
   );
   const darkSecondaryActive = rgbToHex(
-    mixRgb(darkSecondaryActiveBase, primaryRgb, 0.12),
+    mixRgb(darkSecondaryActiveBase, primaryRgb, 0.12)
   );
   const darkSecondaryForeground = rgbToHex(mixRgb(primaryRgb, white, 0.75));
 
@@ -199,7 +201,7 @@ function buildAccentPalette(primary: string): AccentPalette | null {
       secondaryHover: lightSecondaryHover,
       secondaryActive: lightSecondaryActive,
       secondaryForeground: lightSecondaryForeground,
-      textStatePrimary: lightSecondaryForeground,
+      textStatePrimary: lightSecondaryForeground
     },
     dark: {
       primaryLight: darkPrimaryLight,
@@ -208,8 +210,8 @@ function buildAccentPalette(primary: string): AccentPalette | null {
       secondaryHover: darkSecondaryHover,
       secondaryActive: darkSecondaryActive,
       secondaryForeground: darkSecondaryForeground,
-      textStatePrimary: darkSecondaryForeground,
-    },
+      textStatePrimary: darkSecondaryForeground
+    }
   };
 }
 
@@ -238,7 +240,7 @@ function buildAccentOverridesCss(palette: AccentPalette) {
 }
 
 function setAccentOverrides(cssText: string) {
-  if (typeof document === "undefined") {
+  if (typeof document === 'undefined') {
     return;
   }
 
@@ -253,15 +255,15 @@ function setAccentOverrides(cssText: string) {
     return;
   }
 
-  const style = document.createElement("style");
+  const style = document.createElement('style');
   style.id = ACCENT_OVERRIDES_STYLE_ID;
-  style.type = "text/css";
+  style.type = 'text/css';
   style.textContent = cssText;
   head.appendChild(style);
 }
 
 function clearAccentOverrides() {
-  if (typeof document === "undefined") {
+  if (typeof document === 'undefined') {
     return;
   }
 
@@ -271,7 +273,7 @@ function clearAccentOverrides() {
 
 function normalizeHexColor(input: string): string | null {
   const trimmed = input.trim();
-  if (!trimmed.startsWith("#")) {
+  if (!trimmed.startsWith('#')) {
     return null;
   }
 
@@ -309,7 +311,7 @@ function parseHexColor(hex: string): Rgb | null {
   return {
     r: (num >> 16) & 0xff,
     g: (num >> 8) & 0xff,
-    b: num & 0xff,
+    b: num & 0xff
   };
 }
 
@@ -318,16 +320,16 @@ function mixRgb(a: Rgb, b: Rgb, amount: number): Rgb {
   return {
     r: Math.round(a.r * (1 - t) + b.r * t),
     g: Math.round(a.g * (1 - t) + b.g * t),
-    b: Math.round(a.b * (1 - t) + b.b * t),
+    b: Math.round(a.b * (1 - t) + b.b * t)
   };
 }
 
 function rgbToHex(rgb: Rgb): string {
   const clamp = (value: number) =>
     Math.max(0, Math.min(255, Math.round(value)));
-  const r = clamp(rgb.r).toString(16).padStart(2, "0");
-  const g = clamp(rgb.g).toString(16).padStart(2, "0");
-  const b = clamp(rgb.b).toString(16).padStart(2, "0");
+  const r = clamp(rgb.r).toString(16).padStart(2, '0');
+  const g = clamp(rgb.g).toString(16).padStart(2, '0');
+  const b = clamp(rgb.b).toString(16).padStart(2, '0');
   return `#${r}${g}${b}`;
 }
 

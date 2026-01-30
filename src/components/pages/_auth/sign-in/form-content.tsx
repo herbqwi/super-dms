@@ -1,0 +1,115 @@
+import type { SignInFormSchema } from '@/schemas/pages/_auth/sign-in';
+import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { GoogleLogo } from '@/assets/pages/_auth/sign-in';
+import { Form, PasswordInput } from '@/components/common';
+import { Button } from '@/components/ui/button';
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import type { SignInHook } from '@/hooks/pages/_auth';
+import { cn } from '@/utils/common';
+
+export interface FormContentProps {
+  signIn: SignInHook;
+}
+
+export function FormContent(props: FormContentProps) {
+  const { t } = useTranslation();
+  const isLoading = props.signIn.isEmailLoading || props.signIn.isGoogleLoading;
+  const hasInvitationEmail = !!props.signIn.invitation?.email;
+
+  return (
+    <Form<SignInFormSchema>
+      form={props.signIn.form}
+      onSubmit={props.signIn.onSubmit}
+      className="flex flex-col gap-y-4"
+    >
+      <div className="flex flex-col gap-y-3">
+        <FormField
+          control={props.signIn.form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('signIn.formContent.emailLabel')}</FormLabel>
+              <FormControl>
+                <Input
+                  id="email"
+                  type="email"
+                  size="lg"
+                  placeholder={t('signIn.formContent.emailPlaceholder')}
+                  autoComplete="email"
+                  autoFocus={!hasInvitationEmail}
+                  disabled={isLoading}
+                  readOnly={hasInvitationEmail}
+                  className={cn(hasInvitationEmail && 'bg-muted')}
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={props.signIn.form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('signIn.formContent.passwordLabel')}</FormLabel>
+              <FormControl>
+                <PasswordInput
+                  id="password"
+                  placeholder={t('signIn.formContent.passwordPlaceholder')}
+                  autoComplete="current-password"
+                  autoFocus={hasInvitationEmail}
+                  size="lg"
+                  disabled={isLoading}
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Link
+          to="/forgot-password"
+          className="text-sm text-primary hover:underline -mt-1"
+        >
+          {t('signIn.formContent.forgotPassword')}
+        </Link>
+      </div>
+      <Button
+        variant="primary"
+        className="font-medium"
+        size="lgp"
+        disabled={props.signIn.isEmailLoading}
+        loading={props.signIn.isEmailLoading}
+        loadingProps={{ color: 'white' }}
+      >
+        {t('signIn.formContent.submitButton')}
+      </Button>
+      <Separator text={t('signIn.formContent.separator')} />
+      <Button
+        type="button"
+        variant="outline"
+        size="lgp"
+        prefixIcon={
+          <img src={GoogleLogo} alt={t('signIn.formContent.googleLogoAlt')} />
+        }
+        className="text-[14px] font-medium"
+        disabled={props.signIn.isGoogleLoading}
+        loading={props.signIn.isGoogleLoading}
+        onClick={() => props.signIn.onGoogleLogin()}
+      >
+        {t('signIn.formContent.googleButton')}
+      </Button>
+    </Form>
+  );
+}

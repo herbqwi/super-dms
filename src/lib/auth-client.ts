@@ -1,15 +1,16 @@
-import { createAuthClient } from "better-auth/react";
-
-const AUTH_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
-  /\/$/,
-  "",
-);
+import {
+  emailOTPClient,
+  organizationClient,
+  twoFactorClient
+} from 'better-auth/client/plugins';
+import { createAuthClient } from 'better-auth/react';
 
 export const authClient = createAuthClient({
-  baseURL: AUTH_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   fetchOptions: {
-    credentials: "include",
+    credentials: 'include'
   },
+  plugins: [emailOTPClient(), twoFactorClient(), organizationClient()]
 });
 
 export type SessionData = typeof authClient.$Infer.Session;

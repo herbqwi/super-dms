@@ -1,2 +1,3 @@
-export { SettingsTabs } from "./settings-tabs";
-export * from "./tab-profile";
+export * from './settings-tabs';
+export * from './tab-appearance';
+export * from './tab-profile';

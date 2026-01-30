@@ -1,158 +1,168 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from 'react';
 
 import type {
+  BadgeVariant,
   CalendarDoctor,
   CalendarEvent,
   CalendarUser,
   CalendarView,
   RangeDays,
-  WeekStart,
-  WorkingHours,
-} from "@/@types/common/big-calendar";
-import { filterEventsByView } from "@/utils/common/big-calendar";
+  UseBigCalendarOptions,
+  VisibleHours,
+  WorkingHours
+} from '@/@types/common/big-calendar';
 
-export interface UseBigCalendarOptions {
-  events: CalendarEvent[];
-  users?: CalendarUser[];
-  doctors?: CalendarDoctor[];
-  view?: CalendarView;
-  defaultView?: CalendarView;
-  onViewChange?: (view: CalendarView) => void;
-  rangeDays?: RangeDays;
-  defaultRangeDays?: RangeDays;
-  onRangeDaysChange?: (rangeDays: RangeDays) => void;
-  selectedDate?: Date;
-  defaultSelectedDate?: Date;
-  onSelectedDateChange?: (date: Date) => void;
-  selectedUserId?: string | null;
-  defaultSelectedUserId?: string | null;
-  onSelectedUserIdChange?: (userId: string | null) => void;
-  weekStartsOn: WeekStart;
-  visibleHours: [number, number];
-  workingHours: WorkingHours;
-  badgeVariant?: "colored" | "outlined";
-}
+import { useUserPreferencesStore } from '@/stores/user-preferences';
+import {
+  DEFAULT_VISIBLE_HOURS,
+  DEFAULT_WORKING_HOURS,
+  filterEventsByView,
+  navigateDate
+} from '@/utils/common/big-calendar';
 
 export interface UseBigCalendarReturn {
-  events: CalendarEvent[];
-  filteredEvents: CalendarEvent[];
-  doctors?: CalendarDoctor[];
-  users?: CalendarUser[];
   view: CalendarView;
   setView: (view: CalendarView) => void;
   rangeDays: RangeDays;
   setRangeDays: (rangeDays: RangeDays) => void;
   selectedDate: Date;
-  setSelectedDate: (date: Date) => void;
-  selectedUserId: string | null;
-  setSelectedUserId: (userId: string | null) => void;
-  weekStartsOn: WeekStart;
-  visibleHours: [number, number];
+  setSelectedDate: (date: Date | undefined) => void;
+  selectedUserId: string | 'all';
+  setSelectedUserId: (userId: string | 'all') => void;
+  filteredEvents: CalendarEvent[];
+  users: CalendarUser[];
+  doctors: CalendarDoctor[];
+  events: CalendarEvent[];
   workingHours: WorkingHours;
-  badgeVariant?: "colored" | "outlined";
+  visibleHours: VisibleHours;
+  badgeVariant: BadgeVariant;
+  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   goToToday: () => void;
   goToPrevious: () => void;
   goToNext: () => void;
 }
 
 export function useBigCalendar(
-  options: UseBigCalendarOptions,
+  options: UseBigCalendarOptions
 ): UseBigCalendarReturn {
-  const [internalView, setInternalView] = useState<CalendarView>(
-    options.defaultView ?? "range",
+  const storedPreferences = useUserPreferencesStore((state) => state.calendar);
+  const setStoredView = useUserPreferencesStore(
+    (state) => state.setCalendarView
   );
+  const setStoredRangeDays = useUserPreferencesStore(
+    (state) => state.setCalendarRangeDays
+  );
+
+  const {
+    events,
+    users,
+    doctors = [],
+    view: controlledView,
+    defaultView,
+    onViewChange,
+    rangeDays: controlledRangeDays,
+    defaultRangeDays,
+    onRangeDaysChange,
+    selectedDate: controlledSelectedDate,
+    defaultSelectedDate,
+    onSelectedDateChange,
+    selectedUserId: controlledSelectedUserId,
+    defaultSelectedUserId = 'all',
+    onSelectedUserIdChange,
+    weekStartsOn = 0,
+    visibleHours = DEFAULT_VISIBLE_HOURS,
+    workingHours = DEFAULT_WORKING_HOURS,
+    badgeVariant = 'colored'
+  } = options;
+
+  const resolvedDefaultView = defaultView ?? storedPreferences.view;
+  const resolvedDefaultRangeDays =
+    defaultRangeDays ?? storedPreferences.rangeDays;
+
+  const [internalView, setInternalView] =
+    useState<CalendarView>(resolvedDefaultView);
   const [internalRangeDays, setInternalRangeDays] = useState<RangeDays>(
-    options.defaultRangeDays ?? 1,
+    resolvedDefaultRangeDays
   );
   const [internalSelectedDate, setInternalSelectedDate] = useState<Date>(
-    options.defaultSelectedDate ?? new Date(),
+    defaultSelectedDate ?? new Date()
   );
   const [internalSelectedUserId, setInternalSelectedUserId] = useState<
-    string | null
-  >(options.defaultSelectedUserId ?? null);
+    string | 'all'
+  >(defaultSelectedUserId);
 
-  const view = options.view ?? internalView;
-  const rangeDays = options.rangeDays ?? internalRangeDays;
-  const selectedDate = options.selectedDate ?? internalSelectedDate;
-  const selectedUserId = options.selectedUserId ?? internalSelectedUserId;
+  const view = controlledView ?? internalView;
+  const rangeDays = controlledRangeDays ?? internalRangeDays;
+  const selectedDate = controlledSelectedDate ?? internalSelectedDate;
+  const selectedUserId = controlledSelectedUserId ?? internalSelectedUserId;
 
-  const setView = (next: CalendarView) => {
-    if (options.onViewChange) {
-      options.onViewChange(next);
-    } else {
-      setInternalView(next);
-    }
-  };
+  const setView = useCallback(
+    (newView: CalendarView) => {
+      if (controlledView === undefined) {
+        setInternalView(newView);
+      }
+      setStoredView(newView);
+      onViewChange?.(newView);
+    },
+    [controlledView, onViewChange, setStoredView]
+  );
 
-  const setRangeDays = (next: RangeDays) => {
-    if (options.onRangeDaysChange) {
-      options.onRangeDaysChange(next);
-    } else {
-      setInternalRangeDays(next);
-    }
-  };
+  const setSelectedDate = useCallback(
+    (date: Date | undefined) => {
+      if (!date) return;
+      if (controlledSelectedDate === undefined) {
+        setInternalSelectedDate(date);
+      }
+      onSelectedDateChange?.(date);
+    },
+    [controlledSelectedDate, onSelectedDateChange]
+  );
 
-  const setSelectedDate = (next: Date) => {
-    if (options.onSelectedDateChange) {
-      options.onSelectedDateChange(next);
-    } else {
-      setInternalSelectedDate(next);
-    }
-  };
+  const setRangeDays = useCallback(
+    (newRangeDays: RangeDays) => {
+      if (controlledRangeDays === undefined) {
+        setInternalRangeDays(newRangeDays);
+      }
+      setStoredRangeDays(newRangeDays);
+      onRangeDaysChange?.(newRangeDays);
+    },
+    [controlledRangeDays, onRangeDaysChange, setStoredRangeDays]
+  );
 
-  const setSelectedUserId = (next: string | null) => {
-    if (options.onSelectedUserIdChange) {
-      options.onSelectedUserIdChange(next);
-    } else {
-      setInternalSelectedUserId(next);
-    }
-  };
-
-  const goToToday = () => setSelectedDate(new Date());
-
-  const goToPrevious = () => {
-    const next = new Date(selectedDate);
-    if (view === "month") {
-      next.setMonth(selectedDate.getMonth() - 1);
-    } else {
-      next.setDate(selectedDate.getDate() - rangeDays);
-    }
-    setSelectedDate(next);
-  };
-
-  const goToNext = () => {
-    const next = new Date(selectedDate);
-    if (view === "month") {
-      next.setMonth(selectedDate.getMonth() + 1);
-    } else {
-      next.setDate(selectedDate.getDate() + rangeDays);
-    }
-    setSelectedDate(next);
-  };
+  const setSelectedUserId = useCallback(
+    (userId: string | 'all') => {
+      if (controlledSelectedUserId === undefined) {
+        setInternalSelectedUserId(userId);
+      }
+      onSelectedUserIdChange?.(userId);
+    },
+    [controlledSelectedUserId, onSelectedUserIdChange]
+  );
 
   const filteredEvents = useMemo(() => {
     return filterEventsByView(
-      options.events,
+      events,
       selectedDate,
       selectedUserId,
       view,
-      options.weekStartsOn,
-      rangeDays,
+      weekStartsOn,
+      rangeDays
     );
-  }, [
-    options.events,
-    selectedDate,
-    selectedUserId,
-    view,
-    options.weekStartsOn,
-    rangeDays,
-  ]);
+  }, [events, selectedDate, selectedUserId, view, weekStartsOn, rangeDays]);
+
+  const goToToday = useCallback(() => {
+    setSelectedDate(new Date());
+  }, [setSelectedDate]);
+
+  const goToPrevious = useCallback(() => {
+    setSelectedDate(navigateDate(selectedDate, view, 'previous', rangeDays));
+  }, [selectedDate, view, rangeDays, setSelectedDate]);
+
+  const goToNext = useCallback(() => {
+    setSelectedDate(navigateDate(selectedDate, view, 'next', rangeDays));
+  }, [selectedDate, view, rangeDays, setSelectedDate]);
 
   return {
-    events: options.events,
-    filteredEvents,
-    doctors: options.doctors,
-    users: options.users,
     view,
     setView,
     rangeDays,
@@ -161,12 +171,16 @@ export function useBigCalendar(
     setSelectedDate,
     selectedUserId,
     setSelectedUserId,
-    weekStartsOn: options.weekStartsOn,
-    visibleHours: options.visibleHours,
-    workingHours: options.workingHours,
-    badgeVariant: options.badgeVariant,
+    filteredEvents,
+    users,
+    doctors,
+    events,
+    workingHours,
+    visibleHours,
+    badgeVariant,
+    weekStartsOn,
     goToToday,
     goToPrevious,
-    goToNext,
+    goToNext
   };
 }

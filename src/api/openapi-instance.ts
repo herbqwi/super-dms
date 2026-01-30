@@ -1,0 +1,213 @@
+import createClient from 'openapi-fetch';
+
+import type { paths } from '../@types/generated/api';
+import { navigateTo } from '@/lib/router';
+import { useHealthCheckStore } from '@/stores/health-check';
+
+interface HttpError extends Error {
+  response: {
+    status: number;
+    statusText: string;
+    data: unknown;
+  };
+  status: number;
+  code?: string;
+  endpoint?: string;
+  isNetworkError?: boolean;
+}
+
+const commonHeaders = {
+  'Content-Type': 'application/json'
+};
+
+function extractEndpoint(input: RequestInfo): string {
+  const url = typeof input === 'string' ? input : input.url;
+  try {
+    const urlObj = new URL(url);
+    return urlObj.pathname;
+  } catch {
+    if (url.startsWith('/')) {
+      return url.split('?')[0];
+    }
+    const pathMatch = url.match(/\/api\/[^?]*/);
+    return pathMatch ? pathMatch[0] : url;
+  }
+}
+
+function isNetworkError(error: unknown): boolean {
+  if (error instanceof TypeError) {
+    const message = error.message.toLowerCase();
+    return (
+      message.includes('failed to fetch') ||
+      message.includes('network') ||
+      message.includes('connection refused') ||
+      message.includes('err_connection_refused') ||
+      message.includes('load failed')
+    );
+  }
+  return false;
+}
+
+const AUTH_ROUTES = [
+  '/sign-in',
+  '/sign-up',
+  '/verify-email',
+  '/verify-otp',
+  '/forgot-password',
+  '/set-new-password',
+  '/accept-invitation',
+  '/create-clinic',
+  '/select-clinic'
+];
+
+function isOnAuthRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  return AUTH_ROUTES.some((route) =>
+    window.location.pathname.startsWith(route)
+  );
+}
+
+let isRedirectingToSignIn = false;
+let isRefreshingSession = false;
+let refreshPromise: Promise<boolean> | null = null;
+
+function handleUnauthorized(): void {
+  if (isRedirectingToSignIn || isOnAuthRoute()) return;
+  isRedirectingToSignIn = true;
+  navigateTo('/sign-in', { replace: true });
+}
+
+async function verifySession(): Promise<boolean> {
+  if (isRefreshingSession && refreshPromise) {
+    return refreshPromise;
+  }
+
+  isRefreshingSession = true;
+  refreshPromise = (async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/get-session`,
+        { credentials: 'include' }
+      );
+      if (response.ok) {
+        const data = await response.json();
+        return !!data?.user;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      isRefreshingSession = false;
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
+function createHttpError(
+  res: Response,
+  errorMessage: string,
+  errorCode: string | undefined,
+  errorResponseData: unknown,
+  input: RequestInfo
+): HttpError {
+  const error = new Error(errorMessage) as HttpError;
+  error.response = {
+    status: res.status,
+    statusText: res.statusText,
+    data: errorResponseData ?? errorMessage
+  };
+  error.status = res.status;
+  error.endpoint = extractEndpoint(input);
+  if (errorCode) {
+    error.code = errorCode;
+  }
+  return error;
+}
+
+function parseErrorResponse(text: string): {
+  message: string;
+  code: string | undefined;
+  data: unknown;
+} {
+  let errorMessage = 'Unknown error';
+  let errorCode: string | undefined;
+  let errorResponseData: unknown = text;
+
+  try {
+    const errorData = JSON.parse(text);
+    errorResponseData = errorData;
+    if (errorData?.error?.message) {
+      errorMessage = errorData.error.message;
+    } else if (errorData?.message) {
+      errorMessage = errorData.message;
+    }
+    if (errorData?.error?.details?.code) {
+      errorCode = errorData.error.details.code;
+    } else if (errorData?.error?.code) {
+      errorCode = errorData.error.code;
+    } else if (errorData?.code) {
+      errorCode = errorData.code;
+    }
+  } catch {
+    if (text) {
+      errorMessage = text;
+    }
+  }
+
+  return { message: errorMessage, code: errorCode, data: errorResponseData };
+}
+
+const customFetch = async (
+  input: RequestInfo,
+  init?: RequestInit,
+  isRetry = false
+): Promise<Response> => {
+  const requestInit: RequestInit = {
+    ...init,
+    credentials: 'include'
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(input, requestInit);
+  } catch (fetchError) {
+    if (isNetworkError(fetchError)) {
+      useHealthCheckStore.getState().setBackendDown(true);
+      const error = new Error(
+        'Network error: Unable to connect to server'
+      ) as HttpError;
+      error.isNetworkError = true;
+      error.endpoint = extractEndpoint(input);
+      throw error;
+    }
+    throw fetchError;
+  }
+
+  useHealthCheckStore.getState().setBackendDown(false);
+
+  if (!res.ok) {
+    if (res.status === 401 && !isRetry && !isOnAuthRoute()) {
+      const sessionValid = await verifySession();
+      if (sessionValid) {
+        return customFetch(input, init, true);
+      }
+      handleUnauthorized();
+    }
+
+    const text = await res.text();
+    const { message, code, data } = parseErrorResponse(text);
+    const errorMessage =
+      message || `HTTP error! status: ${res.status}`;
+    throw createHttpError(res, errorMessage, code, data, input);
+  }
+
+  return res;
+};
+
+export const apiClient = createClient<paths>({
+  baseUrl: import.meta.env.VITE_API_BASE_URL,
+  headers: commonHeaders,
+  fetch: customFetch
+});

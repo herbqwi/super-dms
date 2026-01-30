@@ -1,14 +1,15 @@
-export { StepsDialog } from "./steps-dialog";
-export { StepsDialogContent } from "./steps-dialog-content";
+export { useStepsDialog } from './context';
+export { StepsDialog } from './steps-dialog';
+export { StepsDialogContent } from './steps-dialog-content';
 export {
   StepsDialogBody,
-  StepsDialogBodyWithIndexProvider,
-} from "./steps-dialog-body";
-export { StepsDialogStep } from "./steps-dialog-step";
+  StepsDialogBodyWithIndexProvider
+} from './steps-dialog-body';
+export { StepsDialogStep } from './steps-dialog-step';
 export {
   StepsDialogNext,
-  StepsDialogPrevious,
-} from "./steps-dialog-navigation";
+  StepsDialogPrevious
+} from './steps-dialog-navigation';
 export {
   StepsDialogClose,
   StepsDialogDescription,
@@ -17,6 +18,5 @@ export {
   StepsDialogOverlay,
   StepsDialogPortal,
   StepsDialogTitle,
-  StepsDialogTrigger,
-} from "./steps-dialog-primitives";
-export { useStepsDialog } from "./context";
+  StepsDialogTrigger
+} from './steps-dialog-primitives';

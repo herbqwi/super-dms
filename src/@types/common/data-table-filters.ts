@@ -1,38 +1,42 @@
-export interface DateRange {
-  from: Date | null;
-  to: Date | null;
-}
-
 export interface FilterDropdownOption {
   label: string;
   value: string;
 }
 
 export interface FilterDropdownConfig {
-  type: "dropdown";
+  type: 'dropdown';
   field: string;
   label: string;
   options: FilterDropdownOption[];
 }
 
 export interface FilterDateRangeConfig {
-  type: "dateRange";
+  type: 'dateRange';
   field: string;
   label: string;
 }
 
 export interface FilterDateConfig {
-  type: "date";
+  type: 'date';
   field: string;
   label: string;
 }
 
-export type DataTableFiltersConfig = {
+export type FilterConfig =
+  | FilterDropdownConfig
+  | FilterDateRangeConfig
+  | FilterDateConfig;
+
+export interface DataTableFiltersConfig {
+  searchFields: string[];
   searchPlaceholder?: string;
-  filters?: Array<
-    FilterDropdownConfig | FilterDateRangeConfig | FilterDateConfig
-  >;
-};
+  filters?: FilterConfig[];
+}
+
+export interface DateRange {
+  from: Date | null;
+  to: Date | null;
+}
 
 export interface ActiveFilters {
   search: string;

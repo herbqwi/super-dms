@@ -1,33 +1,55 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { authKeys, getSessionFn } from '@/api/auth';
+import { clinics } from '@/api/clinics';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
-import { authClient } from "@/lib/auth-client";
+import { useUserAvatarUpload } from './avatar-upload';
 
 export type ProfileHook = ReturnType<typeof useProfile>;
 
 export function useProfile() {
   const { t } = useTranslation();
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [isTwoFactorDialogOpen, setIsTwoFactorDialogOpen] = useState(false);
   const [isIdCopied, setIsIdCopied] = useState(false);
+  const [isCodeCopied, setIsCodeCopied] = useState(false);
   const copyIdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
-
+  const copyCodeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sessionQuery = useQuery({
+    queryKey: authKeys.getSession,
+    queryFn: getSessionFn
+  });
+  const memberRoleQuery = clinics.useGetActiveClinicMemberRole();
+  const user = sessionQuery.data?.data?.user;
+  const memberRole = memberRoleQuery.data?.role;
   const profileData = {
-    id: user?.id ?? "",
-    name: user?.name ?? "",
-    email: user?.email ?? "",
+    id: user?.id ?? '',
+    name: user?.name ?? '',
+    email: user?.email ?? '',
     image: user?.image ?? null,
     emailVerified: user?.emailVerified ?? false,
-    createdAt: user?.createdAt ?? null,
+    twoFactorEnabled:
+      (user as { twoFactorEnabled?: boolean })?.twoFactorEnabled ?? false,
+    invitationCode:
+      (user as { invitationCode?: string })?.invitationCode ?? '',
+    role: memberRole ?? 'member',
+    createdAt: user?.createdAt ?? null
   };
+  const avatarUpload = useUserAvatarUpload({
+    userId: profileData.id
+  });
 
   useEffect(() => {
     return () => {
       if (copyIdTimeoutRef.current) {
         clearTimeout(copyIdTimeoutRef.current);
+      }
+      if (copyCodeTimeoutRef.current) {
+        clearTimeout(copyCodeTimeoutRef.current);
       }
     };
   }, []);
@@ -35,7 +57,7 @@ export function useProfile() {
   const handleCopyId = useCallback(() => {
     if (profileData.id) {
       navigator.clipboard.writeText(profileData.id);
-      toast.success(t("settings.profile.idCopied"));
+      toast.success(t('settings.profile.idCopied'));
       setIsIdCopied(true);
       if (copyIdTimeoutRef.current) {
         clearTimeout(copyIdTimeoutRef.current);
@@ -46,9 +68,52 @@ export function useProfile() {
     }
   }, [profileData.id, t]);
 
+  const handleCopyCode = useCallback(() => {
+    if (profileData.invitationCode) {
+      navigator.clipboard.writeText(profileData.invitationCode);
+      toast.success(t('settings.profile.codeCopied'));
+      setIsCodeCopied(true);
+      if (copyCodeTimeoutRef.current) {
+        clearTimeout(copyCodeTimeoutRef.current);
+      }
+      copyCodeTimeoutRef.current = setTimeout(() => {
+        setIsCodeCopied(false);
+      }, 2000);
+    }
+  }, [profileData.invitationCode, t]);
+  const handleEditName = useCallback(() => {
+    setIsEditingName(true);
+  }, []);
+  const handleCloseEditName = useCallback(() => {
+    setIsEditingName(false);
+  }, []);
+  const handleDeleteAccount = useCallback(() => {
+    setIsDeletingAccount(true);
+  }, []);
+  const handleCloseDeleteAccount = useCallback(() => {
+    setIsDeletingAccount(false);
+  }, []);
+  const handleOpenTwoFactorDialog = useCallback(() => {
+    setIsTwoFactorDialogOpen(true);
+  }, []);
+  const handleCloseTwoFactorDialog = useCallback(() => {
+    setIsTwoFactorDialogOpen(false);
+  }, []);
   return {
     profileData,
+    avatarUpload,
+    isEditingName,
+    isDeletingAccount,
+    isTwoFactorDialogOpen,
     isIdCopied,
+    isCodeCopied,
     handleCopyId,
+    handleCopyCode,
+    handleEditName,
+    handleCloseEditName,
+    handleDeleteAccount,
+    handleCloseDeleteAccount,
+    handleOpenTwoFactorDialog,
+    handleCloseTwoFactorDialog
   };
 }

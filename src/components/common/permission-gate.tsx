@@ -11,8 +11,19 @@ interface PermissionGateProps {
   children: ReactNode;
 }
 
+const emptyPermissions: Permission[] = [];
+
 export function PermissionGate(props: PermissionGateProps) {
-  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions();
+  const {
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
+    isPermissionsReady
+  } = usePermissions();
+
+  if (!isPermissionsReady) {
+    return props.fallback ?? null;
+  }
 
   const isAllowed = (() => {
     if (props.permission) {
@@ -38,10 +49,20 @@ interface UsePermissionGateOptions {
   permission?: Permission;
   anyOf?: Permission[];
   allOf?: Permission[];
+  allowWhileLoading?: boolean;
 }
 
 export function usePermissionGate(options: UsePermissionGateOptions): boolean {
-  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissions();
+  const {
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
+    isPermissionsReady
+  } = usePermissions();
+
+  if (!isPermissionsReady && !options.allowWhileLoading) {
+    return false;
+  }
 
   if (options.permission) {
     return hasPermission(options.permission);
@@ -54,3 +75,8 @@ export function usePermissionGate(options: UsePermissionGateOptions): boolean {
   }
   return true;
 }
+
+export const allowWhileLoadingPermissions = {
+  allowWhileLoading: true,
+  anyOf: emptyPermissions
+} as const;

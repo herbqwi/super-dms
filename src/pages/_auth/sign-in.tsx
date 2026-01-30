@@ -1,17 +1,25 @@
-import { SignInForm } from '@/components/pages/_auth/sign-in';
+import { AuthPageWrapper, InvitationBanner } from '@/components/pages/_auth';
+import {
+  FormContent,
+  FormFooter,
+  PageHeader
+} from '@/components/pages/_auth/sign-in';
+import { useSignIn } from '@/hooks/pages/_auth';
 
 export function SignInPage() {
+  const signIn = useSignIn();
+
   return (
-    <div className="w-full max-w-md mx-auto p-6">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2 text-center">
-          <h1 className="text-2xl font-bold tracking-tight">Super Admin Panel</h1>
-          <p className="text-muted-foreground">
-            Sign in to manage the dental management system
-          </p>
-        </div>
-        <SignInForm />
-      </div>
-    </div>
+    <AuthPageWrapper>
+      <PageHeader />
+      <InvitationBanner
+        invitationId={signIn.invitationId}
+        organizationName={signIn.invitation?.organizationName}
+        email={signIn.invitation?.email}
+        isLoading={signIn.isInvitationLoading}
+      />
+      <FormContent signIn={signIn} />
+      <FormFooter invitationId={signIn.invitationId} />
+    </AuthPageWrapper>
   );
 }
